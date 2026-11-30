@@ -4,9 +4,9 @@ using GameStore.Application.Validators.General;
 
 namespace GameStore.Application.Validators.Requests.VideoGames.Commands
 {
-    public class UploadGameStoreRequestValidator : AbstractValidator<UploadGameStoreCsvFileRequest>
+    public class UploadGameStoreFileRequestValidator : AbstractValidator<UploadGameStoreFileRequest>
     {
-        public UploadGameStoreRequestValidator()
+        public UploadGameStoreFileRequestValidator()
         {
             RuleFor(uploadGameStoreRequest => uploadGameStoreRequest.FormFile)
                 .NotNull()

@@ -6,65 +6,32 @@ using Microsoft.AspNetCore.Http;
 
 namespace GameStore.Infrastructure.IO
 {
-    public class GameStoreFileService(IUnitOfWork unitOfWork, IGameStoreFileStreamReader gameStoreFileStreamReader, ILoggerService<GameStoreFileService> loggerService) : IGameStoreFileService
+    public class GameStoreFileService(IUnitOfWork unitOfWork, IGameStoreFileStreamReader gameStoreFileStreamReader) : IGameStoreFileService
     {
-        public async Task UploadAsync(IFormFile formFile, CancellationToken cancellationToken)
+        public async Task<IEnumerable<VideoGameDto>> UploadAsync(IFormFile formFile, CancellationToken cancellationToken)
         {
-            var methodName = "UploadAsync";
-
             await unitOfWork.BeginTransactionAsync(cancellationToken);
 
             try
             {
+                var videoGameDtos = new List<VideoGameDto>();
+
                 var gameStoreFileDtos = await gameStoreFileStreamReader.ReadAsync(formFile, cancellationToken);
 
                 foreach (var gameStoreFileDto in gameStoreFileDtos)
                 {
                     var videoGameDto = await CreateOrUpdateVideoGameAsync(gameStoreFileDto, cancellationToken);
+                    videoGameDtos.Add(videoGameDto);
 
                     await CreateOrUpdateVideoGameGenresAsync(videoGameDto.Id, gameStoreFileDto.GenreDtos, cancellationToken);
                 }
+
+                return videoGameDtos;
             }
-            catch (OperationCanceledException ex)
+            catch (Exception)
             {
                 await unitOfWork.RollbackTransactionAsync(cancellationToken);
-
-                loggerService.LogOperationCanceledException(ex, methodName);
-            }
-            catch (Exception ex)
-            {
-                await unitOfWork.RollbackTransactionAsync(cancellationToken);
-
-                loggerService.LogException(ex, methodName);
-            }
-        }
-
-        public async Task UploadAsync(Stream stream, CancellationToken cancellationToken)
-        {
-            var methodName = "UploadAsync";
-
-            try
-            {
-                var gameStoreFileDtos = await gameStoreFileStreamReader.ReadAsync(stream, cancellationToken);
-
-                foreach (var gameStoreFileDto in gameStoreFileDtos)
-                {
-                    var videoGameDto = await CreateOrUpdateVideoGameAsync(gameStoreFileDto, cancellationToken);
-
-                    await CreateOrUpdateVideoGameGenresAsync(videoGameDto.Id, gameStoreFileDto.GenreDtos, cancellationToken);
-                }
-            }
-            catch (OperationCanceledException ex)
-            {
-                await unitOfWork.RollbackTransactionAsync(cancellationToken);
-
-                loggerService.LogOperationCanceledException(ex, methodName);
-            }
-            catch (Exception ex)
-            {
-                await unitOfWork.RollbackTransactionAsync(cancellationToken);
-
-                loggerService.LogException(ex, methodName);
+                throw;
             }
         }
 

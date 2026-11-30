@@ -1,11 +1,10 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using GameStore.Domain.Dtos;
+using Microsoft.AspNetCore.Http;
 
 namespace GameStore.Application.Interfaces.Infrastructure
 {
     public interface IGameStoreFileService
     {
-        Task UploadAsync(IFormFile formFile, CancellationToken cancellationToken);
-
-        Task UploadAsync(Stream stream, CancellationToken cancellationToken);
+        Task<IEnumerable<VideoGameDto>> UploadAsync(IFormFile formFile, CancellationToken cancellationToken);
     }
 }

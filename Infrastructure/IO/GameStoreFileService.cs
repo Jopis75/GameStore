@@ -6,48 +6,84 @@ using Microsoft.AspNetCore.Http;
 
 namespace GameStore.Infrastructure.IO
 {
-    public class GameStoreFileService(IUnitOfWork unitOfWork, IGameStoreFileStreamReader gameStoreFileStreamReader) : IGameStoreFileService
+    public class GameStoreFileService(IUnitOfWork unitOfWork, IGameStoreFileStreamReader gameStoreFileStreamReader, ILoggerService<GameStoreFileService> loggerService) : IGameStoreFileService
     {
         public async Task UploadAsync(IFormFile formFile, CancellationToken cancellationToken)
         {
-            var gameStoreCsvFileDtos = await gameStoreFileStreamReader.ReadAsync(formFile, cancellationToken);
+            var methodName = "UploadAsync";
 
-            foreach (var gameStoreCsvFileDto in gameStoreCsvFileDtos)
+            await unitOfWork.BeginTransactionAsync(cancellationToken);
+
+            try
             {
-                var videoGameDto = await CreateOrUpdateVideoGameAsync(gameStoreCsvFileDto, cancellationToken);
+                var gameStoreFileDtos = await gameStoreFileStreamReader.ReadAsync(formFile, cancellationToken);
 
-                await CreateOrUpdateVideoGameGenresAsync(videoGameDto.Id, gameStoreCsvFileDto.GenreDtos, cancellationToken);
+                foreach (var gameStoreFileDto in gameStoreFileDtos)
+                {
+                    var videoGameDto = await CreateOrUpdateVideoGameAsync(gameStoreFileDto, cancellationToken);
+
+                    await CreateOrUpdateVideoGameGenresAsync(videoGameDto.Id, gameStoreFileDto.GenreDtos, cancellationToken);
+                }
+            }
+            catch (OperationCanceledException ex)
+            {
+                await unitOfWork.RollbackTransactionAsync(cancellationToken);
+
+                loggerService.LogOperationCanceledException(ex, methodName);
+            }
+            catch (Exception ex)
+            {
+                await unitOfWork.RollbackTransactionAsync(cancellationToken);
+
+                loggerService.LogException(ex, methodName);
             }
         }
 
         public async Task UploadAsync(Stream stream, CancellationToken cancellationToken)
         {
-            var gameStoreCsvFileDtos = await gameStoreFileStreamReader.ReadAsync(stream, cancellationToken);
+            var methodName = "UploadAsync";
 
-            foreach (var gameStoreCsvFileDto in gameStoreCsvFileDtos)
+            try
             {
-                var videoGameDto = await CreateOrUpdateVideoGameAsync(gameStoreCsvFileDto, cancellationToken);
+                var gameStoreFileDtos = await gameStoreFileStreamReader.ReadAsync(stream, cancellationToken);
 
-                await CreateOrUpdateVideoGameGenresAsync(videoGameDto.Id, gameStoreCsvFileDto.GenreDtos, cancellationToken);
+                foreach (var gameStoreFileDto in gameStoreFileDtos)
+                {
+                    var videoGameDto = await CreateOrUpdateVideoGameAsync(gameStoreFileDto, cancellationToken);
+
+                    await CreateOrUpdateVideoGameGenresAsync(videoGameDto.Id, gameStoreFileDto.GenreDtos, cancellationToken);
+                }
+            }
+            catch (OperationCanceledException ex)
+            {
+                await unitOfWork.RollbackTransactionAsync(cancellationToken);
+
+                loggerService.LogOperationCanceledException(ex, methodName);
+            }
+            catch (Exception ex)
+            {
+                await unitOfWork.RollbackTransactionAsync(cancellationToken);
+
+                loggerService.LogException(ex, methodName);
             }
         }
 
-        private async Task<VideoGameDto> CreateOrUpdateVideoGameAsync(GameStoreFileDto gameStoreCsvFileDto, CancellationToken cancellationToken)
+        private async Task<VideoGameDto> CreateOrUpdateVideoGameAsync(GameStoreFileDto gameStoreFileDto, CancellationToken cancellationToken)
         {
-            var videoGameDto = await unitOfWork.VideoGameRepository.ReadByTitleExactAsync(gameStoreCsvFileDto.VideoGameDto.Title, cancellationToken);
+            var videoGameDto = await unitOfWork.VideoGameRepository.ReadByTitleExactAsync(gameStoreFileDto.VideoGameDto.Title, cancellationToken);
 
             // Create if not exist.
             if (videoGameDto.IsNullObject)
             {
                 var newVideoGameDto = new VideoGameDto
                 {
-                    Title = gameStoreCsvFileDto.VideoGameDto.Title,
-                    Name = gameStoreCsvFileDto.VideoGameDto.Title,
-                    ReleaseDate = gameStoreCsvFileDto.VideoGameDto.ReleaseDate,
-                    PurchaseDate = gameStoreCsvFileDto.VideoGameDto.PurchaseDate,
-                    Price = gameStoreCsvFileDto.VideoGameDto.Price,
-                    DeveloperId = gameStoreCsvFileDto.DeveloperCompanyDto.Id,
-                    PublisherId = gameStoreCsvFileDto.PublisherCompanyDto.Id,
+                    Title = gameStoreFileDto.VideoGameDto.Title,
+                    Name = gameStoreFileDto.VideoGameDto.Title,
+                    ReleaseDate = gameStoreFileDto.VideoGameDto.ReleaseDate,
+                    PurchaseDate = gameStoreFileDto.VideoGameDto.PurchaseDate,
+                    Price = gameStoreFileDto.VideoGameDto.Price,
+                    DeveloperId = gameStoreFileDto.DeveloperCompanyDto.Id,
+                    PublisherId = gameStoreFileDto.PublisherCompanyDto.Id,
                     CreatedAt = DateTime.Now,
                     CreatedBy = "System",
                     DeletedAt = null,
@@ -60,7 +96,7 @@ namespace GameStore.Infrastructure.IO
 
                 var consoleVideoGameDto = new ConsoleVideoGameDto
                 {
-                    ConsoleId = gameStoreCsvFileDto.ConsoleDto.Id,
+                    ConsoleId = gameStoreFileDto.ConsoleDto.Id,
                     VideoGameId = createdVideoGameDto.Id,
                     CreatedAt = DateTime.Now,
                     CreatedBy = "System",
@@ -76,38 +112,40 @@ namespace GameStore.Infrastructure.IO
             }
             else // Update if exist.
             {
-                videoGameDto.Title = gameStoreCsvFileDto.VideoGameDto.Title;
-                videoGameDto.Name = gameStoreCsvFileDto.VideoGameDto.Title;
-                videoGameDto.ReleaseDate = gameStoreCsvFileDto.VideoGameDto.ReleaseDate;
-                videoGameDto.PurchaseDate = gameStoreCsvFileDto.VideoGameDto.PurchaseDate;
-                videoGameDto.Price = gameStoreCsvFileDto.VideoGameDto.Price;
-                videoGameDto.DeveloperId = gameStoreCsvFileDto.DeveloperCompanyDto.Id;
-                videoGameDto.PublisherId = gameStoreCsvFileDto.PublisherCompanyDto.Id;
+                videoGameDto.Title = gameStoreFileDto.VideoGameDto.Title;
+                videoGameDto.Name = gameStoreFileDto.VideoGameDto.Title;
+                videoGameDto.ReleaseDate = gameStoreFileDto.VideoGameDto.ReleaseDate;
+                videoGameDto.PurchaseDate = gameStoreFileDto.VideoGameDto.PurchaseDate;
+                videoGameDto.Price = gameStoreFileDto.VideoGameDto.Price;
+                videoGameDto.DeveloperId = gameStoreFileDto.DeveloperCompanyDto.Id;
+                videoGameDto.PublisherId = gameStoreFileDto.PublisherCompanyDto.Id;
                 videoGameDto.UpdatedAt = DateTime.Now;
                 videoGameDto.UpdatedBy = "System";
 
                 var updatedVideoGameDto = await unitOfWork.VideoGameRepository.UpdateAsync(videoGameDto, cancellationToken);
 
-                //var consoleVideoGameDtos = await unitOfWork.ConsoleVideoGameRepository.ReadByVideoGameIdAsync(updatedVideoGameDto.Id, cancellationToken);
+                var consoleVideoGameDtos = await unitOfWork.ConsoleVideoGameRepository.ReadByVideoGameIdAsync(updatedVideoGameDto.Id, cancellationToken);
 
-                //foreach (var consoleVideoGameDto in consoleVideoGameDtos)
-                //{
-                //    await unitOfWork.ConsoleVideoGameRepository.DeleteAsync(consoleVideoGameDto, cancellationToken);
-                //}
+                foreach (var consoleVideoGameDto in consoleVideoGameDtos)
+                {
+                    // Check if the video game is for a new console.
+                    if (consoleVideoGameDto.ConsoleId != gameStoreFileDto.ConsoleDto.Id)
+                    {
+                        var newConsoleVideoGameDto = new ConsoleVideoGameDto
+                        {
+                            ConsoleId = gameStoreFileDto.ConsoleDto.Id,
+                            VideoGameId = updatedVideoGameDto.Id,
+                            CreatedAt = DateTime.Now,
+                            CreatedBy = "System",
+                            DeletedAt = null,
+                            DeletedBy = String.Empty,
+                            UpdatedAt = null,
+                            UpdatedBy = String.Empty
+                        };
 
-                //var consoleVideoGameDto = new ConsoleVideoGameDto
-                //{
-                //    ConsoleId = gameStoreCsvFileDto.ConsoleDto.Id,
-                //    VideoGameId = createdVideoGameDto.Id,
-                //    CreatedAt = DateTime.Now,
-                //    CreatedBy = "System",
-                //    DeletedAt = null,
-                //    DeletedBy = String.Empty,
-                //    UpdatedAt = null,
-                //    UpdatedBy = String.Empty
-                //};
-
-                //await unitOfWork.ConsoleVideoGameRepository.CreateAsync(consoleVideoGameDto, cancellationToken);
+                        await unitOfWork.ConsoleVideoGameRepository.CreateAsync(newConsoleVideoGameDto, cancellationToken);
+                    }
+                }
 
                 return updatedVideoGameDto;
             }

@@ -52,6 +52,11 @@ namespace GameStore.Infrastructure.Logging
             logger.LogError(ex, $"Error {methodName}" + " {@" + $"{typeof(TData).Name}" + "}.", data);
         }
 
+        public void LogException(Exception ex, string methodName)
+        {
+            logger.LogError(ex, $"Error {methodName}.");
+        }
+
         public HttpResponseDto<TRequest> LogNotFoundException<TRequest>(NotFoundException ex, string methodName)
             where TRequest : IRequest<HttpResponseDto<TRequest>>, new()
         {
@@ -72,6 +77,11 @@ namespace GameStore.Infrastructure.Logging
             where TData : class, new()
         {
             logger.LogError(ex, $"Canceled {methodName}" + " {@" + $"{typeof(TData).Name}" + "}.", data);
+        }
+
+        public void LogOperationCanceledException(OperationCanceledException ex, string methodName)
+        {
+            logger.LogError(ex, $"Canceled {methodName}.");
         }
 
         public HttpResponseDto<TRequest> LogValidationException<TRequest>(ValidationException ex, string methodName)

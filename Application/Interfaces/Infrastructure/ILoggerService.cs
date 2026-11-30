@@ -25,16 +25,20 @@ namespace GameStore.Application.Interfaces.Infrastructure
         void LogException<TData>(Exception ex, string methodName, TData data)
             where TData : class, new();
 
+        void LogException(Exception ex, string methodName);
+
         HttpResponseDto<TRequest> LogNotFoundException<TRequest>(NotFoundException ex, string methodName)
             where TRequest : IRequest<HttpResponseDto<TRequest>>, new();
 
         HttpResponseDto<TRequest> LogOperationCanceledException<TRequest>(OperationCanceledException ex, string methodName)
             where TRequest : IRequest<HttpResponseDto<TRequest>>, new();
 
-        HttpResponseDto<TRequest> LogValidationException<TRequest>(ValidationException ex, string methodName)
-            where TRequest : IRequest<HttpResponseDto<TRequest>>, new();
-
         void LogOperationCanceledException<TData>(OperationCanceledException ex, string methodName, TData data)
             where TData : class, new();
+
+        void LogOperationCanceledException(OperationCanceledException ex, string methodName);
+
+        HttpResponseDto<TRequest> LogValidationException<TRequest>(ValidationException ex, string methodName)
+            where TRequest : IRequest<HttpResponseDto<TRequest>>, new();
     }
 }

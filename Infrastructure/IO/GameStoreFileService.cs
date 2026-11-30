@@ -26,6 +26,8 @@ namespace GameStore.Infrastructure.IO
                     await CreateOrUpdateVideoGameGenresAsync(videoGameDto.Id, gameStoreFileDto.GenreDtos, cancellationToken);
                 }
 
+                await unitOfWork.CommitTransactionAsync(cancellationToken);
+
                 return videoGameDtos;
             }
             catch (Exception)

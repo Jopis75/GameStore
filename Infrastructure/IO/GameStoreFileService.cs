@@ -2,16 +2,15 @@
 using GameStore.Application.Interfaces.Infrastructure;
 using GameStore.Application.Interfaces.Persistance;
 using GameStore.Domain.Dtos;
-using GameStore.Domain.Entities;
 using Microsoft.AspNetCore.Http;
 
 namespace GameStore.Infrastructure.IO
 {
-    public class GameStoreCsvFileService(IUnitOfWork unitOfWork, IGameStoreCsvFileStreamReader gameStoreCsvFileStreamReader) : IGameStoreCsvFileService
+    public class GameStoreFileService(IUnitOfWork unitOfWork, IGameStoreFileStreamReader gameStoreFileStreamReader) : IGameStoreFileService
     {
         public async Task UploadAsync(IFormFile formFile, CancellationToken cancellationToken)
         {
-            var gameStoreCsvFileDtos = await gameStoreCsvFileStreamReader.ReadAsync(formFile, cancellationToken);
+            var gameStoreCsvFileDtos = await gameStoreFileStreamReader.ReadAsync(formFile, cancellationToken);
 
             foreach (var gameStoreCsvFileDto in gameStoreCsvFileDtos)
             {
@@ -23,7 +22,7 @@ namespace GameStore.Infrastructure.IO
 
         public async Task UploadAsync(Stream stream, CancellationToken cancellationToken)
         {
-            var gameStoreCsvFileDtos = await gameStoreCsvFileStreamReader.ReadAsync(stream, cancellationToken);
+            var gameStoreCsvFileDtos = await gameStoreFileStreamReader.ReadAsync(stream, cancellationToken);
 
             foreach (var gameStoreCsvFileDto in gameStoreCsvFileDtos)
             {
@@ -33,7 +32,7 @@ namespace GameStore.Infrastructure.IO
             }
         }
 
-        private async Task<VideoGameDto> CreateOrUpdateVideoGameAsync(GameStoreCsvFileDto gameStoreCsvFileDto, CancellationToken cancellationToken)
+        private async Task<VideoGameDto> CreateOrUpdateVideoGameAsync(GameStoreFileDto gameStoreCsvFileDto, CancellationToken cancellationToken)
         {
             var videoGameDto = await unitOfWork.VideoGameRepository.ReadByTitleExactAsync(gameStoreCsvFileDto.VideoGameDto.Title, cancellationToken);
 

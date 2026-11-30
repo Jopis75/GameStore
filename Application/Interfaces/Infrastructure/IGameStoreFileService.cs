@@ -2,7 +2,7 @@
 
 namespace GameStore.Application.Interfaces.Infrastructure
 {
-    public interface IGameStoreCsvFileService
+    public interface IGameStoreFileService
     {
         Task UploadAsync(IFormFile formFile, CancellationToken cancellationToken);
 

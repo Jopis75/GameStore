@@ -44,9 +44,9 @@ namespace GameStore.Infrastructure
 
         private static IServiceCollection AddIOServices(this IServiceCollection serviceCollection)
         {
-            serviceCollection.AddScoped<IGameStoreCsvFileParser, GameStoreCsvFileParser>();
-            serviceCollection.AddScoped<IGameStoreCsvFileStreamReader, GameStoreCsvFileStreamReader>();
-            serviceCollection.AddScoped<IGameStoreCsvFileService, GameStoreCsvFileService>();
+            serviceCollection.AddScoped<IGameStoreFileParser, GameStoreCsvFileParser>();
+            serviceCollection.AddScoped<IGameStoreFileStreamReader, GameStoreFileStreamReader>();
+            serviceCollection.AddScoped<IGameStoreFileService, GameStoreFileService>();
             serviceCollection.AddScoped<IExcelFileService, ExcelFileService>();
             return serviceCollection;
         }

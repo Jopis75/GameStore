@@ -9,7 +9,7 @@ using Microsoft.Extensions.Logging;
 
 namespace GameStore.Application.Features.VideoGames.RequestHandlers.Commands
 {
-    public class UploadGameStoreCsvFileRequestHandler(IGameStoreCsvFileService gameStoreCsvFileService, IValidator<UploadGameStoreCsvFileRequest> validator, ILogger<UploadGameStoreCsvFileRequestHandler> logger) : IRequestHandler<UploadGameStoreCsvFileRequest, HttpResponseDto<GameStoreFileUploadResponseDto<VideoGameDto>>>
+    public class UploadGameStoreCsvFileRequestHandler(IGameStoreFileService gameStoreCsvFileService, IValidator<UploadGameStoreCsvFileRequest> validator, ILogger<UploadGameStoreCsvFileRequestHandler> logger) : IRequestHandler<UploadGameStoreCsvFileRequest, HttpResponseDto<GameStoreFileUploadResponseDto<VideoGameDto>>>
     {
         public async Task<HttpResponseDto<GameStoreFileUploadResponseDto<VideoGameDto>>> Handle(UploadGameStoreCsvFileRequest uploadGameStoreFileRequest, CancellationToken cancellationToken)
         {

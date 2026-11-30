@@ -4,24 +4,26 @@ using GameStore.Application.Interfaces.Persistance;
 
 namespace GameStore.Infrastructure.IO
 {
-    public class GameStoreCsvFileParser(IUnitOfWork unitOfWork) : IGameStoreCsvFileParser
+    public class GameStoreCsvFileParser(IUnitOfWork unitOfWork) : IGameStoreFileParser
     {
-        public async Task<IEnumerable<GameStoreCsvFileDto>> ParseAsync(string[] rows, CancellationToken cancellationToken)
+        public async Task<IEnumerable<GameStoreFileDto>> ParseAsync(string characterString, CancellationToken cancellationToken)
         {
-            var gameStoreCsvFileDtos = new List<GameStoreCsvFileDto>();
+            var gameStoreFileDtos = new List<GameStoreFileDto>();
+
+            var rows = characterString.Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
             foreach (var row in rows)
             {
-                var gameStoreCsvFileDto = await ParseAsync(row, cancellationToken);
-                gameStoreCsvFileDtos.Add(gameStoreCsvFileDto);
+                var gameStoreFileDto = await ParseCsvFileRowAsync(row, cancellationToken);
+                gameStoreFileDtos.Add(gameStoreFileDto);
             }
 
-            return gameStoreCsvFileDtos;
+            return gameStoreFileDtos;
         }
 
-        public async Task<GameStoreCsvFileDto> ParseAsync(string row, CancellationToken cancellationToken)
+        private async Task<GameStoreFileDto> ParseCsvFileRowAsync(string row, CancellationToken cancellationToken)
         {
-            var gameStoreCsvFileDto = new GameStoreCsvFileDto();
+            var gameStoreFileDto = new GameStoreFileDto();
 
             var columns = row.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
@@ -38,7 +40,7 @@ namespace GameStore.Infrastructure.IO
                 throw new ArgumentException();
             }
 
-            gameStoreCsvFileDto.VideoGameDto.Title = videoGameTitle;
+            gameStoreFileDto.VideoGameDto.Title = videoGameTitle;
 
             // Parse the developer name. The developer company name must exist in db.
             var developerName = columns[1];
@@ -55,8 +57,8 @@ namespace GameStore.Infrastructure.IO
                 throw new ArgumentException();
             }
 
-            gameStoreCsvFileDto.DeveloperCompanyDto.Id = developerCompanyDto.Id;
-            gameStoreCsvFileDto.DeveloperCompanyDto.Name = developerCompanyDto.Name;
+            gameStoreFileDto.DeveloperCompanyDto.Id = developerCompanyDto.Id;
+            gameStoreFileDto.DeveloperCompanyDto.Name = developerCompanyDto.Name;
 
             // Parse the publisher name. The publisher company name must exist in db.
             var publisherName = columns[2];
@@ -73,8 +75,8 @@ namespace GameStore.Infrastructure.IO
                 throw new ArgumentException();
             }
 
-            gameStoreCsvFileDto.PublisherCompanyDto.Id = publisherCompanyDto.Id;
-            gameStoreCsvFileDto.PublisherCompanyDto.Name = publisherCompanyDto.Name;
+            gameStoreFileDto.PublisherCompanyDto.Id = publisherCompanyDto.Id;
+            gameStoreFileDto.PublisherCompanyDto.Name = publisherCompanyDto.Name;
 
             // Parse the console name. The console name must exist in db.
             var consoleName = columns[3];
@@ -91,8 +93,8 @@ namespace GameStore.Infrastructure.IO
                 throw new ArgumentException();
             }
 
-            gameStoreCsvFileDto.ConsoleDto.Id = consoleDto.Id;
-            gameStoreCsvFileDto.ConsoleDto.Name = consoleDto.Name;
+            gameStoreFileDto.ConsoleDto.Id = consoleDto.Id;
+            gameStoreFileDto.ConsoleDto.Name = consoleDto.Name;
 
             // Parse the gere names. The genre names must exist in db.
             var genreNames = columns[4].Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
@@ -111,7 +113,7 @@ namespace GameStore.Infrastructure.IO
                     throw new ArgumentException();
                 }
 
-                gameStoreCsvFileDto.GenreDtos.Add(genreDto);
+                gameStoreFileDto.GenreDtos.Add(genreDto);
             }
 
             // Parse the videogame release date.
@@ -120,7 +122,7 @@ namespace GameStore.Infrastructure.IO
                 throw new ArgumentException();
             }
 
-            gameStoreCsvFileDto.VideoGameDto.ReleaseDate = videoGameReleaseDate;
+            gameStoreFileDto.VideoGameDto.ReleaseDate = videoGameReleaseDate;
 
             // Parse the videogame purchase date.
             if (!DateTime.TryParse(columns[6], out var videoGamePurchaseDate))
@@ -128,7 +130,7 @@ namespace GameStore.Infrastructure.IO
                 throw new ArgumentException();
             }
 
-            gameStoreCsvFileDto.VideoGameDto.PurchaseDate = videoGamePurchaseDate;
+            gameStoreFileDto.VideoGameDto.PurchaseDate = videoGamePurchaseDate;
 
             // Parse the videogame price.
             if (!Decimal.TryParse(columns[7], out var videoGamePrice))
@@ -136,9 +138,9 @@ namespace GameStore.Infrastructure.IO
                 throw new ArgumentException();
             }
 
-            gameStoreCsvFileDto.VideoGameDto.Price = videoGamePrice;
+            gameStoreFileDto.VideoGameDto.Price = videoGamePrice;
 
-            return gameStoreCsvFileDto;
+            return gameStoreFileDto;
         }
     }
 }

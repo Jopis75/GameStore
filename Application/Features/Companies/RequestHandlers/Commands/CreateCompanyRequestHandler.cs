@@ -4,14 +4,15 @@ using GameStore.Application.Dtos.General;
 using GameStore.Application.Features.Companies.Requests.Commands;
 using GameStore.Application.Interfaces.EventSourcing.EventSourcingHandlers;
 using GameStore.Application.Interfaces.Infrastructure;
+using GameStore.Domain.Dtos;
 using MediatR;
 using Microsoft.AspNetCore.Http;
 
 namespace GameStore.Application.Features.Companies.RequestHandlers.Commands
 {
-    public class CreateCompanyRequestHandler(ICompanyEventSourcingHandler companyEventSourcingHandler, IValidator<CreateCompanyRequest> validator, ILoggerService<CreateCompanyRequestHandler> loggerService) : IRequestHandler<CreateCompanyRequest, HttpResponseDto<CreateCompanyRequest>>
+    public class CreateCompanyRequestHandler(ICompanyEventSourcingHandler companyEventSourcingHandler, IValidator<CreateCompanyRequest> validator, ILoggerService<CreateCompanyRequestHandler> loggerService) : IRequestHandler<CreateCompanyRequest, HttpResponseDto<CompanyDto>>
     {
-        public async Task<HttpResponseDto<CreateCompanyRequest>> Handle(CreateCompanyRequest createCompanyRequest, CancellationToken cancellationToken)
+        public async Task<HttpResponseDto<CompanyDto>> Handle(CreateCompanyRequest createCompanyRequest, CancellationToken cancellationToken)
         {
             var methodName = "HandleCreateCompanyRequest";
             var companyEventsTopicEnvironmentVariable = "COMPANY_EVENTS_TOPIC";
@@ -22,21 +23,21 @@ namespace GameStore.Application.Features.Companies.RequestHandlers.Commands
 
                 if (createCompanyRequest == null)
                 {
-                    return loggerService.LogArgumentNullException<CreateCompanyRequest>(new ArgumentNullException(nameof(createCompanyRequest)), methodName);
+                    return loggerService.LogArgumentNullException<CompanyDto>(new ArgumentNullException(nameof(createCompanyRequest)), methodName);
                 }
 
                 var validationResult = await validator.ValidateAsync(createCompanyRequest, cancellationToken);
 
                 if (!validationResult.IsValid)
                 {
-                    return loggerService.LogValidationException<CreateCompanyRequest>(new ValidationException(validationResult.Errors), methodName);
+                    return loggerService.LogValidationException<CompanyDto>(new ValidationException(validationResult.Errors), methodName);
                 }
 
                 var topic = Environment.GetEnvironmentVariable(companyEventsTopicEnvironmentVariable);
 
                 if (topic == null)
                 {
-                    return loggerService.LogArgumentNullException<CreateCompanyRequest>(new ArgumentNullException($"Could not find environment variable {companyEventsTopicEnvironmentVariable}."), methodName);
+                    return loggerService.LogArgumentNullException<CompanyDto>(new ArgumentNullException($"Could not find environment variable {companyEventsTopicEnvironmentVariable}."), methodName);
                 }
 
                 var companyAggregate = new CompanyAggregate(
@@ -50,18 +51,17 @@ namespace GameStore.Application.Features.Companies.RequestHandlers.Commands
                     createCompanyRequest.EmailAddress,
                     createCompanyRequest.PhoneNumber,
                     createCompanyRequest.WebsiteUrl);
-
                 await companyEventSourcingHandler.SaveAsync(topic, companyAggregate);
 
-                return loggerService.LogDoneInformation(methodName, createCompanyRequest, StatusCodes.Status201Created);
+                return loggerService.LogDoneInformation<CompanyDto>(methodName, [], StatusCodes.Status201Created);
             }
             catch (OperationCanceledException ex)
             {
-                return loggerService.LogOperationCanceledException<CreateCompanyRequest>(ex, methodName);
+                return loggerService.LogOperationCanceledException<CompanyDto>(ex, methodName);
             }
             catch (Exception ex)
             {
-                return loggerService.LogException<CreateCompanyRequest>(ex, methodName);
+                return loggerService.LogException<CompanyDto>(ex, methodName);
             }
         }
     }

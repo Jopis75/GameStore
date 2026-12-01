@@ -1,10 +1,11 @@
 ﻿using GameStore.Application.Dtos.General;
+using GameStore.Domain.Dtos;
 using GameStore.Domain.Enums;
 using MediatR;
 
 namespace GameStore.Application.Features.Companies.Requests.Commands
 {
-    public class CreateCompanyRequest : IRequest<HttpResponseDto<CreateCompanyRequest>>
+    public class CreateCompanyRequest : IRequest<HttpResponseDto<CompanyDto>>
     {
         public CompanyType CompanyType { get; set; }
 

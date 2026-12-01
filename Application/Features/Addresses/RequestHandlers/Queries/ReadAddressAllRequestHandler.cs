@@ -2,14 +2,15 @@
 using GameStore.Application.Features.Addresses.Requests.Queries;
 using GameStore.Application.Interfaces.Infrastructure;
 using GameStore.Application.Interfaces.Persistance;
+using GameStore.Domain.Dtos;
 using MediatR;
 using Microsoft.AspNetCore.Http;
 
 namespace GameStore.Application.Features.Addresses.RequestHandlers.Queries
 {
-    public class ReadAddressAllRequestHandler(IUnitOfWork unitOfWork, ILoggerService<ReadAddressAllRequestHandler> loggerService) : IRequestHandler<ReadAddressAllRequest, HttpResponseDto<ReadAddressAllRequest>>
+    public class ReadAddressAllRequestHandler(IUnitOfWork unitOfWork, ILoggerService<ReadAddressAllRequestHandler> loggerService) : IRequestHandler<ReadAddressAllRequest, HttpResponseDto<AddressDto>>
     {
-        public async Task<HttpResponseDto<ReadAddressAllRequest>> Handle(ReadAddressAllRequest readAddressAllRequest, CancellationToken cancellationToken)
+        public async Task<HttpResponseDto<AddressDto>> Handle(ReadAddressAllRequest readAddressAllRequest, CancellationToken cancellationToken)
         {
             var methodName = "HandleReadAddressAllRequest";
 
@@ -19,20 +20,20 @@ namespace GameStore.Application.Features.Addresses.RequestHandlers.Queries
 
                 if (readAddressAllRequest == null)
                 {
-                    return loggerService.LogArgumentNullException<ReadAddressAllRequest>(new ArgumentNullException(nameof(readAddressAllRequest)), methodName);
+                    return loggerService.LogArgumentNullException<AddressDto>(new ArgumentNullException(nameof(readAddressAllRequest)), methodName);
                 }
 
                 var addressDtos = await unitOfWork.AddressRepository.ReadAllAsync(cancellationToken);
 
-                return loggerService.LogDoneInformation(methodName, readAddressAllRequest, addressDtos.Any() ? StatusCodes.Status200OK : StatusCodes.Status204NoContent);
+                return loggerService.LogDoneInformation<AddressDto>(methodName, addressDtos, addressDtos.Any() ? StatusCodes.Status200OK : StatusCodes.Status204NoContent);
             }
             catch (OperationCanceledException ex)
             {
-                return loggerService.LogOperationCanceledException<ReadAddressAllRequest>(ex, methodName);
+                return loggerService.LogOperationCanceledException<AddressDto>(ex, methodName);
             }
             catch (Exception ex)
             {
-                return loggerService.LogException<ReadAddressAllRequest>(ex, methodName);
+                return loggerService.LogException<AddressDto>(ex, methodName);
             }
         }
     }

@@ -5,54 +5,42 @@ using GameStore.Application.Interfaces.Infrastructure;
 using GameStore.Domain.Dtos;
 using MediatR;
 using Microsoft.AspNetCore.Http;
-using Microsoft.Extensions.Logging;
 
 namespace GameStore.Application.Features.VideoGames.RequestHandlers.Commands
 {
-    public class UploadGameStoreFileRequestHandler(IGameStoreFileService gameStoreFileService, IValidator<UploadGameStoreFileRequest> validator, ILogger<UploadGameStoreFileRequestHandler> logger) : IRequestHandler<UploadGameStoreFileRequest, HttpResponseDto<GameStoreFileUploadResponseDto<VideoGameDto>>>
+    public class UploadGameStoreFileRequestHandler(IGameStoreFileService gameStoreFileService, IValidator<UploadGameStoreFileRequest> validator, ILoggerService<UploadGameStoreFileRequestHandler> loggerService) : IRequestHandler<UploadGameStoreFileRequest, HttpResponseDto<VideoGameDto>>
     {
-        public async Task<HttpResponseDto<GameStoreFileUploadResponseDto<VideoGameDto>>> Handle(UploadGameStoreFileRequest uploadGameStoreFileRequest, CancellationToken cancellationToken)
+        public async Task<HttpResponseDto<VideoGameDto>> Handle(UploadGameStoreFileRequest uploadGameStoreFileRequest, CancellationToken cancellationToken)
         {
+            var methodName = "HandleUploadGameStoreFileRequest";
+
             try
             {
-                logger.LogInformation("Begin UploadGameStoreFile {@UploadGameStoreFileRequest}.", uploadGameStoreFileRequest);
+                loggerService.LogBeginInformation(methodName, uploadGameStoreFileRequest);
 
                 if (uploadGameStoreFileRequest == null)
                 {
-                    var ex = new ArgumentNullException(nameof(uploadGameStoreFileRequest));
-                    var httpResponseDto1 = new HttpResponseDto<GameStoreFileUploadResponseDto<VideoGameDto>>(ex.Message, StatusCodes.Status400BadRequest);
-                    logger.LogError(ex, "Error UploadGameStoreFile {@HttpResponseDto}.", httpResponseDto1);
-                    return httpResponseDto1;
+                    return loggerService.LogArgumentNullException<VideoGameDto>(new ArgumentNullException(nameof(uploadGameStoreFileRequest)), methodName);
                 }
 
                 var validationResult = await validator.ValidateAsync(uploadGameStoreFileRequest, cancellationToken);
 
                 if (!validationResult.IsValid)
                 {
-                    var ex = new ValidationException(validationResult.Errors);
-                    var httpResponseDto1 = new HttpResponseDto<GameStoreFileUploadResponseDto<VideoGameDto>>(ex.Message, StatusCodes.Status400BadRequest);
-                    logger.LogError(ex, "Error UploadGameStoreFile {@HttpResponseDto}.", httpResponseDto1);
-                    return httpResponseDto1;
+                    return loggerService.LogValidationException<VideoGameDto>(new ValidationException(validationResult.Errors), methodName);
                 }
 
                 var videoGamesDtos = await gameStoreFileService.UploadAsync(uploadGameStoreFileRequest.FormFile, cancellationToken);
-                var gameStoreFileUploadResponseDto = new GameStoreFileUploadResponseDto<VideoGameDto>(videoGamesDtos.ToArray());
 
-                var httpResponseDto = new HttpResponseDto<GameStoreFileUploadResponseDto<VideoGameDto>>(gameStoreFileUploadResponseDto, StatusCodes.Status200OK);
-                logger.LogInformation("Done UploadGameStoreFile {@HttpResponseDto}.", httpResponseDto);
-                return httpResponseDto;
+                return loggerService.LogDoneInformation<VideoGameDto>(methodName, videoGamesDtos, StatusCodes.Status200OK);
             }
             catch (OperationCanceledException ex)
             {
-                var httpResponseDto1 = new HttpResponseDto<GameStoreFileUploadResponseDto<VideoGameDto>>(ex.Message, StatusCodes.Status500InternalServerError);
-                logger.LogError(ex, "Canceled UploadGameStoreFile {@HttpResponseDto}.", httpResponseDto1);
-                return httpResponseDto1;
+                return loggerService.LogOperationCanceledException<VideoGameDto>(ex, methodName);
             }
             catch (Exception ex)
             {
-                var httpResponseDto1 = new HttpResponseDto<GameStoreFileUploadResponseDto<VideoGameDto>>(ex.Message, StatusCodes.Status500InternalServerError);
-                logger.LogError(ex, "Error UploadGameStoreFile {@HttpResponseDto}.", httpResponseDto1);
-                return httpResponseDto1;
+                return loggerService.LogException<VideoGameDto>(ex, methodName);
             }
         }
     }

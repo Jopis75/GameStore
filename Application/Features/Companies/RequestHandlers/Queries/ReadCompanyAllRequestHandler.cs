@@ -2,14 +2,15 @@
 using GameStore.Application.Features.Companies.Requests.Queries;
 using GameStore.Application.Interfaces.Infrastructure;
 using GameStore.Application.Interfaces.Persistance;
+using GameStore.Domain.Dtos;
 using MediatR;
 using Microsoft.AspNetCore.Http;
 
 namespace GameStore.Application.Features.Companies.RequestHandlers.Queries
 {
-    public class ReadCompanyAllRequestHandler(IUnitOfWork unitOfWork, ILoggerService<ReadCompanyAllRequestHandler> loggerService) : IRequestHandler<ReadCompanyAllRequest, HttpResponseDto<ReadCompanyAllRequest>>
+    public class ReadCompanyAllRequestHandler(IUnitOfWork unitOfWork, ILoggerService<ReadCompanyAllRequestHandler> loggerService) : IRequestHandler<ReadCompanyAllRequest, HttpResponseDto<CompanyDto>>
     {
-        public async Task<HttpResponseDto<ReadCompanyAllRequest>> Handle(ReadCompanyAllRequest readCompanyAllRequest, CancellationToken cancellationToken)
+        public async Task<HttpResponseDto<CompanyDto>> Handle(ReadCompanyAllRequest readCompanyAllRequest, CancellationToken cancellationToken)
         {
             var methodName = "HandleReadCompanyAllRequest";
 
@@ -19,20 +20,20 @@ namespace GameStore.Application.Features.Companies.RequestHandlers.Queries
 
                 if (readCompanyAllRequest == null)
                 {
-                    return loggerService.LogArgumentNullException<ReadCompanyAllRequest>(new ArgumentNullException(nameof(readCompanyAllRequest)), methodName);
+                    return loggerService.LogArgumentNullException<CompanyDto>(new ArgumentNullException(nameof(readCompanyAllRequest)), methodName);
                 }
 
                 var companyDtos = await unitOfWork.CompanyRepository.ReadAllAsync(cancellationToken);
 
-                return loggerService.LogDoneInformation(methodName, readCompanyAllRequest, companyDtos.Any() ? StatusCodes.Status200OK : StatusCodes.Status204NoContent);
+                return loggerService.LogDoneInformation<CompanyDto>(methodName, companyDtos, companyDtos.Any() ? StatusCodes.Status200OK : StatusCodes.Status204NoContent);
             }
             catch (OperationCanceledException ex)
             {
-                return loggerService.LogOperationCanceledException<ReadCompanyAllRequest>(ex, methodName);
+                return loggerService.LogOperationCanceledException<CompanyDto>(ex, methodName);
             }
             catch (Exception ex)
             {
-                return loggerService.LogException<ReadCompanyAllRequest>(ex, methodName);
+                return loggerService.LogException<CompanyDto>(ex, methodName);
             }
         }
     }

@@ -1,4 +1,4 @@
-﻿using GameStore.Application.Dtos.General;
+﻿using GameStore.Application.Dtos.Common;
 using GameStore.Application.Features.Consoles.Requests.Queries;
 using GameStore.Application.Interfaces.Persistance;
 using GameStore.Domain.Dtos;
@@ -26,9 +26,7 @@ namespace GameStore.Application.Features.Consoles.RequestHandlers.Queries
 
                 var consoleDtos = await unitOfWork.ConsoleRepository.ReadAllAsync(cancellationToken);
 
-                var httpResponseDto = new HttpResponseDto<ConsoleDto>(consoleDtos.ToArray(), consoleDtos.Any()
-                    ? StatusCodes.Status200OK
-                    : StatusCodes.Status204NoContent);
+                var httpResponseDto = new HttpResponseDto<ConsoleDto>(consoleDtos.ToArray(), StatusCodes.Status200OK);
                 logger.LogInformation("Done ReadConsoleAll {@HttpResponseDto}.", httpResponseDto);
                 return httpResponseDto;
             }

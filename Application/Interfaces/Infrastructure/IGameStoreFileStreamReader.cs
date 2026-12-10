@@ -1,4 +1,4 @@
-﻿using GameStore.Application.Dtos.General;
+﻿using GameStore.Application.Dtos.Common;
 using Microsoft.AspNetCore.Http;
 
 namespace GameStore.Application.Interfaces.Infrastructure

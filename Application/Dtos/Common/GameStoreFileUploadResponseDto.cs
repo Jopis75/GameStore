@@ -1,6 +1,6 @@
 ﻿using GameStore.Domain.Dtos;
 
-namespace GameStore.Application.Dtos.General
+namespace GameStore.Application.Dtos.Common
 {
     public class GameStoreFileUploadResponseDto<TDto>
         where TDto : DtoBase, new()

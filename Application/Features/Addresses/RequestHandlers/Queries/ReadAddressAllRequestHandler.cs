@@ -1,4 +1,4 @@
-﻿using GameStore.Application.Dtos.General;
+﻿using GameStore.Application.Dtos.Common;
 using GameStore.Application.Features.Addresses.Requests.Queries;
 using GameStore.Application.Interfaces.Infrastructure;
 using GameStore.Application.Interfaces.Persistance;
@@ -25,7 +25,7 @@ namespace GameStore.Application.Features.Addresses.RequestHandlers.Queries
 
                 var addressDtos = await unitOfWork.AddressRepository.ReadAllAsync(cancellationToken);
 
-                return loggerService.LogDoneInformation<AddressDto>(methodName, addressDtos, addressDtos.Any() ? StatusCodes.Status200OK : StatusCodes.Status204NoContent);
+                return loggerService.LogDoneInformation<AddressDto>(methodName, addressDtos, StatusCodes.Status200OK);
             }
             catch (OperationCanceledException ex)
             {

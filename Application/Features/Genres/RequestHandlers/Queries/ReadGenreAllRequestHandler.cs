@@ -1,4 +1,4 @@
-﻿using GameStore.Application.Dtos.General;
+﻿using GameStore.Application.Dtos.Common;
 using GameStore.Application.Features.Genres.Requests.Queries;
 using GameStore.Application.Interfaces.Persistance;
 using GameStore.Domain.Dtos;
@@ -26,9 +26,7 @@ namespace GameStore.Application.Features.Genres.RequestHandlers.Queries
 
                 var genreDtos = await unitOfWork.GenreRepository.ReadAllAsync(cancellationToken);
 
-                var httpResponseDto = new HttpResponseDto<GenreDto>(genreDtos.ToArray(), genreDtos.Any()
-                    ? StatusCodes.Status200OK
-                    : StatusCodes.Status204NoContent);
+                var httpResponseDto = new HttpResponseDto<GenreDto>(genreDtos.ToArray(), StatusCodes.Status200OK);
                 logger.LogInformation("Done ReadGenreAll {@HttpResponseDto}.", httpResponseDto);
                 return httpResponseDto;
             }

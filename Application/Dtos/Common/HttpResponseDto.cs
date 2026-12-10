@@ -1,6 +1,6 @@
 ﻿using GameStore.Application.Dtos.General.Interfaces;
 
-namespace GameStore.Application.Dtos.General
+namespace GameStore.Application.Dtos.Common
 {
     public class HttpResponseDto<TDto> : IHttpResponseDto<TDto>
         where TDto : new()

@@ -1,5 +1,5 @@
 ﻿using FluentValidation;
-using GameStore.Application.Dtos.General;
+using GameStore.Application.Dtos.Common;
 using GameStore.Application.Features.VideoGames.Requests.Queries;
 using GameStore.Application.Interfaces.Infrastructure;
 using MediatR;

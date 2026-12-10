@@ -1,5 +1,5 @@
 ﻿using AutoMapper;
-using GameStore.Application.Dtos.General;
+using GameStore.Application.Dtos.Common;
 using GameStore.Application.Dtos.Identity;
 using GameStore.Application.Exceptions;
 using GameStore.Application.Interfaces.Identity;

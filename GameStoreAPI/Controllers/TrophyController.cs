@@ -1,4 +1,4 @@
-﻿using GameStore.Application.Dtos.General;
+﻿using GameStore.Application.Dtos.Common;
 using GameStore.Application.Features.Trophies.Requests.Commands;
 using GameStore.Application.Features.Trophies.Requests.Queries;
 using GameStore.Domain.Dtos;

@@ -1,4 +1,4 @@
-﻿using GameStore.Application.Dtos.General;
+﻿using GameStore.Application.Dtos.Common;
 using MediatR;
 
 namespace GameStore.Application.Features.VideoGames.Requests.Queries

@@ -1,4 +1,4 @@
-﻿using GameStore.Application.Dtos.General;
+﻿using GameStore.Application.Dtos.Common;
 using GameStore.Application.Features.Reviews.Requests.Queries;
 using GameStore.Application.Interfaces.Persistance;
 using GameStore.Domain.Dtos;
@@ -26,9 +26,7 @@ namespace GameStore.Application.Features.Reviews.RequestHandlers.Queries
 
                 var reviewDtos = await unitOfWork.ReviewRepository.ReadAllAsync(cancellationToken);
 
-                var httpResponseDto = new HttpResponseDto<ReviewDto>(reviewDtos.ToArray(), reviewDtos.Any()
-                    ? StatusCodes.Status200OK
-                    : StatusCodes.Status204NoContent);
+                var httpResponseDto = new HttpResponseDto<ReviewDto>(reviewDtos.ToArray(), StatusCodes.Status200OK);
                 logger.LogInformation("Done ReadReviewAll {@HttpResponseDto}.", httpResponseDto);
                 return httpResponseDto;
             }

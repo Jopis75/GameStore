@@ -1,5 +1,8 @@
 ﻿using Abp.Linq.Expressions;
 using AutoMapper;
+using DocumentFormat.OpenXml.Spreadsheet;
+using DocumentFormat.OpenXml.Wordprocessing;
+using GameStore.Application.Dtos.Common;
 using GameStore.Application.Interfaces.Persistance;
 using GameStore.Domain.Dtos;
 using GameStore.Domain.Entities;
@@ -25,7 +28,7 @@ namespace GameStore.Persistance.Repositories
             using var gameStoreDbContext = gameStoreDbContextFactory.CreateGameStoreDbContext();
 
             EntityEntry<TEntity> entityEntry = await gameStoreDbContext.AddAsync<TEntity>(entity, cancellationToken);
-            await gameStoreDbContext.SaveChangesAsync();
+            await gameStoreDbContext.SaveChangesAsync(cancellationToken);
 
             return mapper.Map<TDto>(entityEntry.Entity);
         }
@@ -39,7 +42,7 @@ namespace GameStore.Persistance.Repositories
             using var gameStoreDbContext = gameStoreDbContextFactory.CreateGameStoreDbContext();
 
             EntityEntry<TEntity> entityEntry = gameStoreDbContext.Remove<TEntity>(entity);
-            await gameStoreDbContext.SaveChangesAsync();
+            await gameStoreDbContext.SaveChangesAsync(cancellationToken);
 
             return mapper.Map<TDto>(entityEntry.Entity);
         }
@@ -65,9 +68,11 @@ namespace GameStore.Persistance.Repositories
         {
             using var gameStoreDbContext = gameStoreDbContextFactory.CreateGameStoreDbContext();
 
-            return await gameStoreDbContext
+            var exists = await gameStoreDbContext
                 .Set<TEntity>()
                 .AnyAsync(entity => entity.Id == id, cancellationToken);
+
+            return exists;
         }
 
         public async Task<IEnumerable<TDto>> ReadAllAsync(CancellationToken cancellationToken)
@@ -78,6 +83,11 @@ namespace GameStore.Persistance.Repositories
                 .Set<TEntity>()
                 .AsNoTracking()
                 .ToArrayAsync(cancellationToken);
+
+            //var totalCount = await genres.CountAsync(cancellationToken);
+            //var paginatedGenres = await genres.Skip(pageIndex * pageSize).Take(pageSize).ToListAsync(cancellationToken);
+
+            //return new PaginationResponseDto<Genre>(paginatedGenres, pageIndex, pageSize, totalCount);
 
             return entities.Select(mapper.Map<TDto>);
         }
@@ -132,6 +142,7 @@ namespace GameStore.Persistance.Repositories
 
             var entity = await gameStoreDbContext
                 .Set<TEntity>()
+                .AsNoTracking()
                 .Where(entity => entity.Id == id)
                 .SingleOrDefaultAsync(cancellationToken);
 
@@ -152,7 +163,7 @@ namespace GameStore.Persistance.Repositories
             using var gameStoreDbContext = gameStoreDbContextFactory.CreateGameStoreDbContext();
 
             EntityEntry<TEntity> entityEntry = gameStoreDbContext.Update<TEntity>(entity);
-            await gameStoreDbContext.SaveChangesAsync();
+            await gameStoreDbContext.SaveChangesAsync(cancellationToken);
 
             return mapper.Map<TDto>(entityEntry.Entity);
         }

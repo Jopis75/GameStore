@@ -1,4 +1,4 @@
-﻿using GameStore.Application.Dtos.General;
+﻿using GameStore.Application.Dtos.Common;
 using GameStore.Application.Dtos.Identity;
 
 namespace GameStore.Application.Interfaces.Identity

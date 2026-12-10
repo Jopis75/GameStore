@@ -1,5 +1,5 @@
 ﻿using FluentValidation;
-using GameStore.Application.Dtos.General;
+using GameStore.Application.Dtos.Common;
 using GameStore.Application.Features.Addresses.Requests.Commands;
 using GameStore.Application.Interfaces.EventSourcing.EventSourcingHandlers;
 using GameStore.Application.Interfaces.Infrastructure;

@@ -1,4 +1,4 @@
-﻿using GameStore.Application.Dtos.General;
+﻿using GameStore.Application.Dtos.Common;
 using GameStore.Application.Features.Trophies.Requests.Queries;
 using GameStore.Application.Interfaces.Persistance;
 using GameStore.Domain.Dtos;
@@ -26,9 +26,7 @@ namespace GameStore.Application.Features.Trophies.RequestHandlers.Queries
 
                 var trophyDtos = await unitOfWork.TrophyRepository.ReadAllAsync(cancellationToken);
 
-                var httpResponseDto = new HttpResponseDto<TrophyDto>(trophyDtos.ToArray(), trophyDtos.Any()
-                    ? StatusCodes.Status200OK
-                    : StatusCodes.Status204NoContent);
+                var httpResponseDto = new HttpResponseDto<TrophyDto>(trophyDtos.ToArray(), StatusCodes.Status200OK);
                 logger.LogInformation("Done ReadTrophyAll {@HttpResponseDto}.", httpResponseDto);
                 return httpResponseDto;
             }

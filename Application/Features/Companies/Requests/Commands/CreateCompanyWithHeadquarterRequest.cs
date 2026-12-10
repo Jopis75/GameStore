@@ -1,4 +1,4 @@
-﻿using GameStore.Application.Dtos.General;
+﻿using GameStore.Application.Dtos.Common;
 using GameStore.Application.Features.Addresses.Requests.Commands;
 using GameStore.Domain.Dtos;
 using GameStore.Domain.Enums;

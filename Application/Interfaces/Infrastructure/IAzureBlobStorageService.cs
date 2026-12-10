@@ -1,5 +1,5 @@
 ﻿using GameStore.Application.Dtos.Azure.BlobStorage;
-using GameStore.Application.Dtos.General;
+using GameStore.Application.Dtos.Common;
 
 namespace GameStore.Application.Interfaces.Infrastructure
 {

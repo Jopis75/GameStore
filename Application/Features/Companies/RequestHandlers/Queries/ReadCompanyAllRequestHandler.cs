@@ -1,4 +1,4 @@
-﻿using GameStore.Application.Dtos.General;
+﻿using GameStore.Application.Dtos.Common;
 using GameStore.Application.Features.Companies.Requests.Queries;
 using GameStore.Application.Interfaces.Infrastructure;
 using GameStore.Application.Interfaces.Persistance;
@@ -25,7 +25,7 @@ namespace GameStore.Application.Features.Companies.RequestHandlers.Queries
 
                 var companyDtos = await unitOfWork.CompanyRepository.ReadAllAsync(cancellationToken);
 
-                return loggerService.LogDoneInformation<CompanyDto>(methodName, companyDtos, companyDtos.Any() ? StatusCodes.Status200OK : StatusCodes.Status204NoContent);
+                return loggerService.LogDoneInformation<CompanyDto>(methodName, companyDtos, StatusCodes.Status200OK);
             }
             catch (OperationCanceledException ex)
             {

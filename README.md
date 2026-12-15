@@ -23,7 +23,6 @@
 - JWT authentication.
 
 In progress:
-- Pagination.
 - API Versioning.
 - Event Sourcing.
 - Kafka.

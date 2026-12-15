@@ -96,7 +96,7 @@ namespace GameStore.Infrastructure.IO
             gameStoreFileDto.ConsoleDto.Id = consoleDto.Id;
             gameStoreFileDto.ConsoleDto.Name = consoleDto.Name;
 
-            // Parse the gere names. The genre names must exist in db.
+            // Parse the genre names. The genre names must exist in db.
             var genreNames = columns[4].Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
             if (genreNames.Length == 0)

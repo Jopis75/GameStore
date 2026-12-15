@@ -6,8 +6,8 @@ namespace GameStore.Application.Features.VideoGames.Requests.Queries
 {
     public class ReadVideoGameAllRequest : IRequest<HttpResponseDto<PaginationResponseDto<VideoGameDto>>>
     {
-        public int PageIndex { get; set; }
+        public int PageIndex { get; set; } = 0;
 
-        public int PageSize { get; set; }
+        public int PageSize { get; set; } = 10;
     }
 }

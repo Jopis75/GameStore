@@ -12,6 +12,8 @@ namespace GameStore.API.Controllers
     [ApiController]
     public class TrophyController(IMediator mediator) : ControllerBase
     {
+        private readonly CancellationTokenSource _cancellationTokenSource = new();
+
         [HttpPost]
         [Route("CreateAsync")]
         [ProducesResponseType(typeof(HttpResponseDto<TrophyDto>), StatusCodes.Status201Created)]
@@ -19,10 +21,9 @@ namespace GameStore.API.Controllers
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<IActionResult> CreateAsync([FromBody] CreateTrophyRequest createTrophyRequest)
         {
-            var cancellationTokenSource = new CancellationTokenSource();
-            cancellationTokenSource.CancelAfter(3000);
+            _cancellationTokenSource.CancelAfter(3000);
 
-            var httpResponseDto = await mediator.Send(createTrophyRequest, cancellationTokenSource.Token);
+            var httpResponseDto = await mediator.Send(createTrophyRequest, _cancellationTokenSource.Token);
             return StatusCode(httpResponseDto.StatusCode, httpResponseDto);
         }
 
@@ -33,23 +34,21 @@ namespace GameStore.API.Controllers
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<IActionResult> DeleteAsync(int id)
         {
-            var cancellationTokenSource = new CancellationTokenSource();
-            cancellationTokenSource.CancelAfter(3000);
+            _cancellationTokenSource.CancelAfter(3000);
 
-            var httpResponseDto = await mediator.Send(new DeleteTrophyRequest { Id = id }, cancellationTokenSource.Token);
+            var httpResponseDto = await mediator.Send(new DeleteTrophyRequest { Id = id }, _cancellationTokenSource.Token);
             return StatusCode(httpResponseDto.StatusCode, httpResponseDto);
         }
 
         [HttpGet]
         [Route("ReadAllAsync")]
-        [ProducesResponseType(typeof(HttpResponseDto<TrophyDto>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(HttpResponseDto<PaginationResponseDto<TrophyDto>>), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<IActionResult> ReadAllAsync()
         {
-            var cancellationTokenSource = new CancellationTokenSource();
-            cancellationTokenSource.CancelAfter(3000);
+            _cancellationTokenSource.CancelAfter(3000);
 
-            var httpResponseDto = await mediator.Send(new ReadTrophyAllRequest(), cancellationTokenSource.Token);
+            var httpResponseDto = await mediator.Send(new ReadTrophyAllRequest(), _cancellationTokenSource.Token);
             return StatusCode(httpResponseDto.StatusCode, httpResponseDto);
         }
 
@@ -60,10 +59,9 @@ namespace GameStore.API.Controllers
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<IActionResult> ReadByIdAsync(int id)
         {
-            var cancellationTokenSource = new CancellationTokenSource();
-            cancellationTokenSource.CancelAfter(3000);
+            _cancellationTokenSource.CancelAfter(3000);
 
-            var httpResponseDto = await mediator.Send(new ReadTrophyByIdRequest { Id = id }, cancellationTokenSource.Token);
+            var httpResponseDto = await mediator.Send(new ReadTrophyByIdRequest { Id = id }, _cancellationTokenSource.Token);
             return StatusCode(httpResponseDto.StatusCode, httpResponseDto);
         }
 
@@ -74,10 +72,9 @@ namespace GameStore.API.Controllers
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<IActionResult> UpdateAsync([FromBody] UpdateTrophyRequest updateTrophyRequest)
         {
-            var cancellationTokenSource = new CancellationTokenSource();
-            cancellationTokenSource.CancelAfter(3000);
+            _cancellationTokenSource.CancelAfter(3000);
 
-            var httpResponseDto = await mediator.Send(updateTrophyRequest, cancellationTokenSource.Token);
+            var httpResponseDto = await mediator.Send(updateTrophyRequest, _cancellationTokenSource.Token);
             return StatusCode(httpResponseDto.StatusCode, httpResponseDto);
         }
     }

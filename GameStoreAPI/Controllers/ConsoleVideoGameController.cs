@@ -12,6 +12,8 @@ namespace GameStore.API.Controllers
     [ApiController]
     public class ConsoleVideoGameController(IMediator mediator) : ControllerBase
     {
+        private readonly CancellationTokenSource _cancellationTokenSource = new();
+
         [HttpPost]
         [Route("CreateAsync")]
         [ProducesResponseType(typeof(HttpResponseDto<ConsoleVideoGameDto>), StatusCodes.Status201Created)]
@@ -19,10 +21,9 @@ namespace GameStore.API.Controllers
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<IActionResult> CreateAsync([FromBody] CreateConsoleVideoGameRequest createConsoleVideoGameRequest)
         {
-            var cancellationTokenSource = new CancellationTokenSource();
-            cancellationTokenSource.CancelAfter(3000);
+            _cancellationTokenSource.CancelAfter(3000);
 
-            var httpResponseDto = await mediator.Send(createConsoleVideoGameRequest, cancellationTokenSource.Token);
+            var httpResponseDto = await mediator.Send(createConsoleVideoGameRequest, _cancellationTokenSource.Token);
             return StatusCode(httpResponseDto.StatusCode, httpResponseDto);
         }
 
@@ -33,23 +34,21 @@ namespace GameStore.API.Controllers
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<IActionResult> DeleteAsync(int id)
         {
-            var cancellationTokenSource = new CancellationTokenSource();
-            cancellationTokenSource.CancelAfter(3000);
+            _cancellationTokenSource.CancelAfter(3000);
 
-            var httpResponseDto = await mediator.Send(new DeleteConsoleVideoGameRequest { Id = id }, cancellationTokenSource.Token);
+            var httpResponseDto = await mediator.Send(new DeleteConsoleVideoGameRequest { Id = id }, _cancellationTokenSource.Token);
             return StatusCode(httpResponseDto.StatusCode, httpResponseDto);
         }
 
         [HttpGet]
         [Route("ReadAllAsync")]
-        [ProducesResponseType(typeof(HttpResponseDto<ConsoleVideoGameDto>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(HttpResponseDto<PaginationResponseDto<ConsoleVideoGameDto>>), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<IActionResult> ReadAllAsync()
         {
-            var cancellationTokenSource = new CancellationTokenSource();
-            cancellationTokenSource.CancelAfter(3000);
+            _cancellationTokenSource.CancelAfter(3000);
 
-            var httpResponseDto = await mediator.Send(new ReadConsoleVideoGameAllRequest(), cancellationTokenSource.Token);
+            var httpResponseDto = await mediator.Send(new ReadConsoleVideoGameAllRequest(), _cancellationTokenSource.Token);
             return StatusCode(httpResponseDto.StatusCode, httpResponseDto);
         }
 
@@ -60,10 +59,9 @@ namespace GameStore.API.Controllers
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<IActionResult> ReadByIdAsync(int id)
         {
-            var cancellationTokenSource = new CancellationTokenSource();
-            cancellationTokenSource.CancelAfter(3000);
+            _cancellationTokenSource.CancelAfter(3000);
 
-            var httpResponseDto = await mediator.Send(new ReadConsoleVideoGameByIdRequest { Id = id }, cancellationTokenSource.Token);
+            var httpResponseDto = await mediator.Send(new ReadConsoleVideoGameByIdRequest { Id = id }, _cancellationTokenSource.Token);
             return StatusCode(httpResponseDto.StatusCode, httpResponseDto);
         }
 
@@ -74,10 +72,9 @@ namespace GameStore.API.Controllers
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<IActionResult> UpdateAsync([FromBody] UpdateConsoleVideoGameRequest updateConsoleVideoGameRequest)
         {
-            var cancellationTokenSource = new CancellationTokenSource();
-            cancellationTokenSource.CancelAfter(3000);
+            _cancellationTokenSource.CancelAfter(3000);
 
-            var httpResponseDto = await mediator.Send(updateConsoleVideoGameRequest, cancellationTokenSource.Token);
+            var httpResponseDto = await mediator.Send(updateConsoleVideoGameRequest, _cancellationTokenSource.Token);
             return StatusCode(httpResponseDto.StatusCode, httpResponseDto);
         }
     }

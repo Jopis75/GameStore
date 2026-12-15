@@ -21,6 +21,7 @@
 - Serilog.
 - ClosedXML.
 - JWT authentication.
+- Pagination.
 
 In progress:
 - API Versioning.

@@ -1,6 +1,6 @@
 ﻿namespace GameStore.Application.Dtos.Identity
 {
-    public class LoginRequestDto
+    public record class LoginRequestDto
     {
         public bool LockoutOnFailure { get; set; }
 

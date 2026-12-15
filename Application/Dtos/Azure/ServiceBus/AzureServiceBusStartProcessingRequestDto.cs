@@ -2,7 +2,7 @@
 
 namespace GameStore.Application.Dtos.Azure.ServiceBus
 {
-    public class AzureServiceBusStartProcessingRequestDto
+    public record class AzureServiceBusStartProcessingRequestDto
     {
         public string QueueName { get; set; } = default!;
 

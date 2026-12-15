@@ -2,7 +2,7 @@
 
 namespace GameStore.Application.Dtos.Common
 {
-    public class GameStoreFileUploadResponseDto<TDto>
+    public record class GameStoreFileUploadResponseDto<TDto>
         where TDto : DtoBase, new()
     {
         public TDto[] Data { get; set; }

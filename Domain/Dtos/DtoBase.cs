@@ -2,7 +2,7 @@
 
 namespace GameStore.Domain.Dtos
 {
-    public abstract class DtoBase : IDtoBase
+    public abstract record class DtoBase : IDtoBase
     {
         public DateTime? CreatedAt { get; set; }
 

@@ -1,6 +1,6 @@
 ﻿namespace GameStore.Application.Dtos.Azure.BlobStorage
 {
-    public class AzureBlobStorageGetByFlatRequestDto
+    public record class AzureBlobStorageGetByFlatRequestDto
     {
         public string BlobContainerName { get; set; } = default!;
 

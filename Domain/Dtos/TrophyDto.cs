@@ -2,7 +2,7 @@
 
 namespace GameStore.Domain.Dtos
 {
-    public class TrophyDto : DtoBase
+    public record class TrophyDto : DtoBase
     {
         public string Name { get; set; } = default!;
 

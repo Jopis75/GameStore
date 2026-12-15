@@ -2,7 +2,7 @@
 
 namespace GameStore.Application.Dtos.Azure.BlobStorage
 {
-    public class AzureBlobStorageGetByFlatResponseDto
+    public record class AzureBlobStorageGetByFlatResponseDto
     {
         public List<BlobItem> BlobItems { get; set; } = [];
     }

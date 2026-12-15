@@ -23,7 +23,7 @@ namespace GameStore.API.Controllers
         {
             _cancellationTokenSource.CancelAfter(3000);
 
-            var httpResponseDto = await mediator.Send(createVideoGameRequest, cancellationTokenSource.Token);
+            var httpResponseDto = await mediator.Send(createVideoGameRequest, _cancellationTokenSource.Token);
             return StatusCode(httpResponseDto.StatusCode, httpResponseDto);
         }
 
@@ -36,7 +36,7 @@ namespace GameStore.API.Controllers
         {
             _cancellationTokenSource.CancelAfter(3000);
 
-            var httpResponseDto = await mediator.Send(new DeleteVideoGameRequest { Id = id }, cancellationTokenSource.Token);
+            var httpResponseDto = await mediator.Send(new DeleteVideoGameRequest { Id = id }, _cancellationTokenSource.Token);
             return StatusCode(httpResponseDto.StatusCode, httpResponseDto);
         }
 
@@ -49,7 +49,7 @@ namespace GameStore.API.Controllers
         {
             _cancellationTokenSource.CancelAfter(3000);
 
-            var httpResponseDto = await mediator.Send(downloadExcelFileByConsoleIdRequest, cancellationTokenSource.Token);
+            var httpResponseDto = await mediator.Send(downloadExcelFileByConsoleIdRequest, _cancellationTokenSource.Token);
             return httpResponseDto.Successful
                 ? File(httpResponseDto.Data[0].FileContents, httpResponseDto.Data[0].ContentType, httpResponseDto.Data[0].FileDownloadName)
                 : StatusCode(httpResponseDto.StatusCode, httpResponseDto);
@@ -63,7 +63,7 @@ namespace GameStore.API.Controllers
         {
             _cancellationTokenSource.CancelAfter(3000);
 
-            var httpResponseDto = await mediator.Send(new ReadVideoGameAllRequest(), cancellationTokenSource.Token);
+            var httpResponseDto = await mediator.Send(new ReadVideoGameAllRequest(), _cancellationTokenSource.Token);
             return StatusCode(httpResponseDto.StatusCode, httpResponseDto);
         }
 
@@ -76,7 +76,7 @@ namespace GameStore.API.Controllers
         {
             _cancellationTokenSource.CancelAfter(3000);
 
-            var httpResponseDto = await mediator.Send(new ReadVideoGameByIdRequest { Id = id }, cancellationTokenSource.Token);
+            var httpResponseDto = await mediator.Send(new ReadVideoGameByIdRequest { Id = id }, _cancellationTokenSource.Token);
             return StatusCode(httpResponseDto.StatusCode, httpResponseDto);
         }
 
@@ -89,7 +89,7 @@ namespace GameStore.API.Controllers
         {
             _cancellationTokenSource.CancelAfter(3000);
 
-            var httpResponseDto = await mediator.Send(new ReadMostPlayedVideoGameByConsoleIdRequest { ConsoleId = consoleId }, cancellationTokenSource.Token);
+            var httpResponseDto = await mediator.Send(new ReadMostPlayedVideoGameByConsoleIdRequest { ConsoleId = consoleId }, _cancellationTokenSource.Token);
             return StatusCode(httpResponseDto.StatusCode, httpResponseDto);
         }
 
@@ -102,7 +102,7 @@ namespace GameStore.API.Controllers
         {
             _cancellationTokenSource.CancelAfter(3000);
 
-            var httpResponseDto = await mediator.Send(updateVideoGameRequest, cancellationTokenSource.Token);
+            var httpResponseDto = await mediator.Send(updateVideoGameRequest, _cancellationTokenSource.Token);
             return StatusCode(httpResponseDto.StatusCode, httpResponseDto);
         }
 
@@ -115,7 +115,7 @@ namespace GameStore.API.Controllers
         {
             _cancellationTokenSource.CancelAfter(3000);
 
-            var httpResponseDto = await mediator.Send(new UploadGameStoreFileRequest { FormFile = formFile }, cancellationTokenSource.Token);
+            var httpResponseDto = await mediator.Send(new UploadGameStoreFileRequest { FormFile = formFile }, _cancellationTokenSource.Token);
             return StatusCode(httpResponseDto.StatusCode, httpResponseDto);
         }
     }

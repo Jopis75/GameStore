@@ -1,6 +1,6 @@
 ﻿namespace GameStore.Domain.Dtos
 {
-    public class ConsoleVideoGameDto : DtoBase
+    public record class ConsoleVideoGameDto : DtoBase
     {
         public ConsoleDto Console { get; set; } = default!;
 

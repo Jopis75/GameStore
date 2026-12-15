@@ -1,6 +1,6 @@
 ﻿namespace GameStore.Domain.Dtos
 {
-    public abstract class ProductDto : DtoBase
+    public abstract record class ProductDto : DtoBase
     {
         public CompanyDto Developer { get; set; } = default!;
 

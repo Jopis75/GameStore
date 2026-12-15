@@ -2,7 +2,7 @@
 
 namespace GameStore.Application.Dtos.Azure.BlobStorage
 {
-    public class AzureBlobStorageUploadResponseDto
+    public record class AzureBlobStorageUploadResponseDto
     {
         public BlobContentInfo? BlobContentInfo { get; set; } = null;
     }

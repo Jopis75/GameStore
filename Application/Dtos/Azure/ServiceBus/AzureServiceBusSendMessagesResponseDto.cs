@@ -1,6 +1,6 @@
 ﻿namespace GameStore.Application.Dtos.Azure.ServiceBus
 {
-    public class AzureServiceBusSendMessagesResponseDto
+    public record class AzureServiceBusSendMessagesResponseDto
     {
     }
 }

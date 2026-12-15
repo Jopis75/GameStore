@@ -1,6 +1,6 @@
 ﻿namespace GameStore.Domain.Dtos
 {
-    public class ReviewDto : DtoBase
+    public record class ReviewDto : DtoBase
     {
         public ConsoleDto? Console { get; set; } = default!;
 

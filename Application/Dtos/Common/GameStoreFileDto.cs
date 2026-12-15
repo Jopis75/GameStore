@@ -2,7 +2,7 @@
 
 namespace GameStore.Application.Dtos.Common
 {
-    public class GameStoreFileDto
+    public record class GameStoreFileDto
     {
         // Must exist in db.
         public ConsoleDto ConsoleDto { get; set; } = default!;

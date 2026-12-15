@@ -1,6 +1,6 @@
 ﻿namespace GameStore.Application.Dtos.Azure.BlobStorage
 {
-    public class AzureBlobStorageDeleteContainerRequestDto
+    public record class AzureBlobStorageDeleteContainerRequestDto
     {
         public string BlobContainerName { get; set; } = default!;
     }

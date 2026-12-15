@@ -2,7 +2,7 @@
 
 namespace GameStore.Application.Dtos.Common
 {
-    public class HttpResponseDto<TDto> : IHttpResponseDto<TDto>
+    public record class HttpResponseDto<TDto> : IHttpResponseDto<TDto>
         where TDto : new()
     {
         public bool ClientError => StatusCode >= 400 && StatusCode <= 499;

@@ -2,7 +2,7 @@
 
 namespace GameStore.Domain.Dtos
 {
-    public class CompanyDto : DtoBase
+    public record class CompanyDto : DtoBase
     {
         public CompanyType CompanyType { get; set; }
 

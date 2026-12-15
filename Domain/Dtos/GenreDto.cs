@@ -2,7 +2,7 @@
 
 namespace GameStore.Domain.Dtos
 {
-    public class GenreDto : DtoBase
+    public record class GenreDto : DtoBase
     {
         public string Name { get; set; } = default!;
 

@@ -1,6 +1,6 @@
 ﻿namespace GameStore.Domain.Dtos
 {
-    public class AddressDto : DtoBase
+    public record class AddressDto : DtoBase
     {
         public string City { get; set; } = default!;
 

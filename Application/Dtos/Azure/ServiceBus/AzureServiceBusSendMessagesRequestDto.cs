@@ -2,7 +2,7 @@
 
 namespace GameStore.Application.Dtos.Azure.ServiceBus
 {
-    public class AzureServiceBusSendMessagesRequestDto
+    public record class AzureServiceBusSendMessagesRequestDto
     {
         public string QueueOrTopicName { get; set; } = default!;
 

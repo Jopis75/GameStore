@@ -1,6 +1,6 @@
 ﻿namespace GameStore.Application.Dtos.Common
 {
-    public class FileDownloadResponseDto
+    public record class FileDownloadResponseDto
     {
         public string ContentType { get; set; } = String.Empty;
 

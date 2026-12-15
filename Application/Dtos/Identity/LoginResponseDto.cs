@@ -1,6 +1,6 @@
 ﻿namespace GameStore.Application.Dtos.Identity
 {
-    public class LoginResponseDto
+    public record class LoginResponseDto
     {
         public string UserId { get; set; } = default!;
 

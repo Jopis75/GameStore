@@ -1,6 +1,6 @@
 ﻿namespace GameStore.Domain.Dtos
 {
-    public class VideoGameGenreDto : DtoBase
+    public record class VideoGameGenreDto : DtoBase
     {
         public GenreDto Genre { get; set; } = default!;
 

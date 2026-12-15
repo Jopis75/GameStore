@@ -2,7 +2,7 @@
 
 namespace GameStore.Application.Dtos.Identity
 {
-    public class RegistrationRequestDto
+    public record class RegistrationRequestDto
     {
         public string UserName { get; set; } = default!;
 

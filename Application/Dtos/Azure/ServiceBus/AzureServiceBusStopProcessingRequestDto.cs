@@ -2,7 +2,7 @@
 
 namespace GameStore.Application.Dtos.Azure.ServiceBus
 {
-    public class AzureServiceBusStopProcessingRequestDto
+    public record class AzureServiceBusStopProcessingRequestDto
     {
         public ServiceBusProcessor? ServiceBusProcessor { get; set; }
     }

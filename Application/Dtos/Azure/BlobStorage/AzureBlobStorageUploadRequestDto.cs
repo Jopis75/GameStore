@@ -1,6 +1,6 @@
 ﻿namespace GameStore.Application.Dtos.Azure.BlobStorage
 {
-    public class AzureBlobStorageUploadRequestDto
+    public record class AzureBlobStorageUploadRequestDto
     {
         public string Path { get; set; } = default!;
 

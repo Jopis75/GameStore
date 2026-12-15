@@ -1,6 +1,6 @@
 ﻿namespace GameStore.Application.Dtos.Azure.BlobStorage
 {
-    public class AzureBlobStorageGetByHierarchyRequestDto
+    public record class AzureBlobStorageGetByHierarchyRequestDto
     {
     }
 }

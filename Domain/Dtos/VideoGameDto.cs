@@ -1,6 +1,6 @@
 ﻿namespace GameStore.Domain.Dtos
 {
-    public class VideoGameDto : ProductDto
+    public record class VideoGameDto : ProductDto
     {
         public List<ConsoleVideoGameDto> ConsoleVideoGames { get; set; } = [];
 

@@ -1,6 +1,6 @@
 ﻿namespace GameStore.Application.Dtos.Azure.BlobStorage
 {
-    public class AzureBlobStorageDownloadResponseDto
+    public record class AzureBlobStorageDownloadResponseDto
     {
     }
 }

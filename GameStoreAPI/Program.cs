@@ -5,6 +5,7 @@ using GameStore.Infrastructure;
 using Microsoft.OpenApi.Models;
 using GameStore.Persistance;
 using Serilog;
+using Asp.Versioning;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -15,8 +16,22 @@ builder.Services.AddEventSourcingServices(builder.Configuration);
 builder.Services.AddInfrastructureServices(builder.Configuration);
 builder.Services.AddIdentityServices(builder.Configuration);
 builder.Services.AddControllers();
+
+builder.Services.AddApiVersioning(options =>
+{
+    options.DefaultApiVersion = new ApiVersion(1, 0);
+    options.AssumeDefaultVersionWhenUnspecified = true;
+    options.ReportApiVersions = true;
+})
+.AddApiExplorer(options =>
+{
+    options.GroupNameFormat = "'v'VVV";
+    options.SubstituteApiVersionInUrl = true;
+});
+
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
+
 builder.Services.AddSwaggerGen(swaggerGenOptions =>
 {
     swaggerGenOptions.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
@@ -50,32 +65,35 @@ builder.Services.AddSwaggerGen(swaggerGenOptions =>
 
     swaggerGenOptions.SwaggerDoc("v1", new OpenApiInfo
     {
-        Version = "v1",
-        Title = "Game Store API"
+        Title = "Game Store API",
+        Version = "v1"
+    });
+
+    swaggerGenOptions.SwaggerDoc("v2", new OpenApiInfo
+    {
+        Title = "Game Store API",
+        Version = "v2"
     });
 });
 
 builder.Services.AddCors(options =>
 {
-    options.AddPolicy("CorsPolicy",
-        policyBuilder => policyBuilder
-            .AllowAnyOrigin()
-            .AllowAnyMethod()
-            .AllowAnyHeader());
+    options.AddPolicy("CorsPolicy", policyBuilder => policyBuilder.AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader());
 });
 
-builder.Host.UseSerilog((context, configuration) =>
-    configuration.ReadFrom.Configuration(context.Configuration));
+builder.Host.UseSerilog((context, configuration) => configuration.ReadFrom.Configuration(context.Configuration));
 
 var app = builder.Build();
-
-app.UseSwagger();
-app.UseSwaggerUI();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
-
+    app.UseSwagger();
+    app.UseSwaggerUI(options =>
+    {
+        options.SwaggerEndpoint("/swagger/v1/swagger.json", "Game Store v1");
+        options.SwaggerEndpoint("/swagger/v2/swagger.json", "Game Store v2");
+    });
 }
 
 app.UseSerilogRequestLogging();

@@ -12,7 +12,7 @@ namespace GameStore.Infrastructure.IO
         {
             var consoleDto = await unitOfWork.ConsoleRepository.ReadByIdAsync(consoleId, cancellationToken);
 
-            var videoGameDtos = await unitOfWork.VideoGameRepository.ReadByConsoleIdAsync(consoleId, cancellationToken);
+            var paginationResponseDto = await unitOfWork.VideoGameRepository.ReadByConsoleIdAsync(consoleId, 0, int.MaxValue, cancellationToken);
 
             var dataTable = new DataTable($"{consoleDto.Name} Games");
             dataTable.Columns.Add("Title", typeof(string));
@@ -24,7 +24,7 @@ namespace GameStore.Infrastructure.IO
             dataTable.Columns.Add("Price (SEK)", typeof(decimal));
             dataTable.Columns.Add("Total time played", typeof(TimeSpan));
 
-            foreach (var videoGameDto in videoGameDtos)
+            foreach (var videoGameDto in paginationResponseDto.Items!)
             {
                 dataTable.Rows.Add(
                     videoGameDto.Title,

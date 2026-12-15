@@ -1,4 +1,5 @@
-﻿using GameStore.Domain.Dtos;
+﻿using GameStore.Application.Dtos.Common;
+using GameStore.Domain.Dtos;
 using GameStore.Domain.Entities;
 using GameStore.Domain.Filters;
 
@@ -6,7 +7,7 @@ namespace GameStore.Application.Interfaces.Persistance
 {
     public interface IVideoGameRepository : IRepositoryBase<VideoGame, VideoGameDto, VideoGameFilter>
     {
-        Task<IEnumerable<VideoGameDto>> ReadByConsoleIdAsync(int consoleId, CancellationToken cancellationToken);
+        Task<PaginationResponseDto<VideoGameDto>> ReadByConsoleIdAsync(int consoleId, int pageIndex, int pageSize, CancellationToken cancellationToken);
 
         Task<IEnumerable<VideoGameDto>> ReadByDeveloperIdAsync(int developerId, CancellationToken cancellationToken);
 

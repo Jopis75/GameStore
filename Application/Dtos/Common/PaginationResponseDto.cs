@@ -2,6 +2,10 @@
 {
     public record class PaginationResponseDto<T>
     {
+        public PaginationResponseDto()
+        {
+        }
+
         public PaginationResponseDto(IEnumerable<T> items, int pageIndex, int pageSize, int totalCount)
         {
             Items = items;
@@ -14,7 +18,7 @@
 
         public bool HasPreviousPage => PageIndex > 1;
 
-        public IEnumerable<T> Items { get; }
+        public IEnumerable<T>? Items { get; }
 
         public int PageIndex { get; }
 

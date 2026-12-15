@@ -19,7 +19,10 @@ namespace GameStore.API.Controllers
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<IActionResult> CreateAsync([FromBody] CreateVideoGameRequest createVideoGameRequest)
         {
-            var httpResponseDto = await mediator.Send(createVideoGameRequest);
+            var cancellationTokenSource = new CancellationTokenSource();
+            cancellationTokenSource.CancelAfter(3000);
+
+            var httpResponseDto = await mediator.Send(createVideoGameRequest, cancellationTokenSource.Token);
             return StatusCode(httpResponseDto.StatusCode, httpResponseDto);
         }
 
@@ -30,7 +33,10 @@ namespace GameStore.API.Controllers
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<IActionResult> DeleteAsync(int id)
         {
-            var httpResponseDto = await mediator.Send(new DeleteVideoGameRequest { Id = id });
+            var cancellationTokenSource = new CancellationTokenSource();
+            cancellationTokenSource.CancelAfter(3000);
+
+            var httpResponseDto = await mediator.Send(new DeleteVideoGameRequest { Id = id }, cancellationTokenSource.Token);
             return StatusCode(httpResponseDto.StatusCode, httpResponseDto);
         }
 
@@ -41,7 +47,10 @@ namespace GameStore.API.Controllers
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<IActionResult> DownloadExcelFileByConsoleIdAsync([FromBody] DownloadExcelFileByConsoleIdRequest downloadExcelFileByConsoleIdRequest)
         {
-            var httpResponseDto = await mediator.Send(downloadExcelFileByConsoleIdRequest);
+            var cancellationTokenSource = new CancellationTokenSource();
+            cancellationTokenSource.CancelAfter(3000);
+
+            var httpResponseDto = await mediator.Send(downloadExcelFileByConsoleIdRequest, cancellationTokenSource.Token);
             return httpResponseDto.Successful
                 ? File(httpResponseDto.Data[0].FileContents, httpResponseDto.Data[0].ContentType, httpResponseDto.Data[0].FileDownloadName)
                 : StatusCode(httpResponseDto.StatusCode, httpResponseDto);
@@ -53,7 +62,10 @@ namespace GameStore.API.Controllers
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<IActionResult> ReadAllAsync()
         {
-            var httpResponseDto = await mediator.Send(new ReadVideoGameAllRequest());
+            var cancellationTokenSource = new CancellationTokenSource();
+            cancellationTokenSource.CancelAfter(3000);
+
+            var httpResponseDto = await mediator.Send(new ReadVideoGameAllRequest(), cancellationTokenSource.Token);
             return StatusCode(httpResponseDto.StatusCode, httpResponseDto);
         }
 
@@ -64,7 +76,10 @@ namespace GameStore.API.Controllers
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<IActionResult> ReadByIdAsync(int id)
         {
-            var httpResponseDto = await mediator.Send(new ReadVideoGameByIdRequest { Id = id });
+            var cancellationTokenSource = new CancellationTokenSource();
+            cancellationTokenSource.CancelAfter(3000);
+
+            var httpResponseDto = await mediator.Send(new ReadVideoGameByIdRequest { Id = id }, cancellationTokenSource.Token);
             return StatusCode(httpResponseDto.StatusCode, httpResponseDto);
         }
 
@@ -75,7 +90,10 @@ namespace GameStore.API.Controllers
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<IActionResult> ReadMostPlayedByConsoleIdAsync(int consoleId)
         {
-            var httpResponseDto = await mediator.Send(new ReadMostPlayedVideoGameByConsoleIdRequest { ConsoleId = consoleId });
+            var cancellationTokenSource = new CancellationTokenSource();
+            cancellationTokenSource.CancelAfter(3000);
+
+            var httpResponseDto = await mediator.Send(new ReadMostPlayedVideoGameByConsoleIdRequest { ConsoleId = consoleId }, cancellationTokenSource.Token);
             return StatusCode(httpResponseDto.StatusCode, httpResponseDto);
         }
 
@@ -86,7 +104,10 @@ namespace GameStore.API.Controllers
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<IActionResult> UpdateAsync([FromBody] UpdateVideoGameRequest updateVideoGameRequest)
         {
-            var httpResponseDto = await mediator.Send(updateVideoGameRequest);
+            var cancellationTokenSource = new CancellationTokenSource();
+            cancellationTokenSource.CancelAfter(3000);
+
+            var httpResponseDto = await mediator.Send(updateVideoGameRequest, cancellationTokenSource.Token);
             return StatusCode(httpResponseDto.StatusCode, httpResponseDto);
         }
 
@@ -97,7 +118,10 @@ namespace GameStore.API.Controllers
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<IActionResult> UploadGameStoreFileAsync(IFormFile formFile)
         {
-            var httpResponseDto = await mediator.Send(new UploadGameStoreFileRequest { FormFile = formFile });
+            var cancellationTokenSource = new CancellationTokenSource();
+            cancellationTokenSource.CancelAfter(3000);
+
+            var httpResponseDto = await mediator.Send(new UploadGameStoreFileRequest { FormFile = formFile }, cancellationTokenSource.Token);
             return StatusCode(httpResponseDto.StatusCode, httpResponseDto);
         }
     }

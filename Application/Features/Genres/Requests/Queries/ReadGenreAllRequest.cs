@@ -4,7 +4,10 @@ using MediatR;
 
 namespace GameStore.Application.Features.Genres.Requests.Queries
 {
-    public class ReadGenreAllRequest : IRequest<HttpResponseDto<GenreDto>>
+    public class ReadGenreAllRequest : IRequest<HttpResponseDto<PaginationResponseDto<GenreDto>>>
     {
+        public int PageIndex { get; set; }
+
+        public int PageSize { get; set; }
     }
 }

@@ -8,9 +8,9 @@ using Microsoft.AspNetCore.Http;
 
 namespace GameStore.Application.Features.Addresses.RequestHandlers.Queries
 {
-    public class ReadAddressAllRequestHandler(IUnitOfWork unitOfWork, ILoggerService<ReadAddressAllRequestHandler> loggerService) : IRequestHandler<ReadAddressAllRequest, HttpResponseDto<AddressDto>>
+    public class ReadAddressAllRequestHandler(IUnitOfWork unitOfWork, ILoggerService<ReadAddressAllRequestHandler> loggerService) : IRequestHandler<ReadAddressAllRequest, HttpResponseDto<PaginationResponseDto<AddressDto>>>
     {
-        public async Task<HttpResponseDto<AddressDto>> Handle(ReadAddressAllRequest readAddressAllRequest, CancellationToken cancellationToken)
+        public async Task<HttpResponseDto<PaginationResponseDto<AddressDto>>> Handle(ReadAddressAllRequest readAddressAllRequest, CancellationToken cancellationToken)
         {
             var methodName = "HandleReadAddressAllRequest";
 
@@ -20,20 +20,20 @@ namespace GameStore.Application.Features.Addresses.RequestHandlers.Queries
 
                 if (readAddressAllRequest == null)
                 {
-                    return loggerService.LogArgumentNullException<AddressDto>(new ArgumentNullException(nameof(readAddressAllRequest)), methodName);
+                    return loggerService.LogArgumentNullException<PaginationResponseDto<AddressDto>>(new ArgumentNullException(nameof(readAddressAllRequest)), methodName);
                 }
 
-                var addressDtos = await unitOfWork.AddressRepository.ReadAllAsync(cancellationToken);
+                var paginationResponseDto = await unitOfWork.AddressRepository.ReadAllAsync(readAddressAllRequest.PageIndex, readAddressAllRequest.PageSize, cancellationToken);
 
-                return loggerService.LogDoneInformation<AddressDto>(methodName, addressDtos, StatusCodes.Status200OK);
+                return loggerService.LogDoneInformation<PaginationResponseDto<AddressDto>>(methodName, paginationResponseDto, StatusCodes.Status200OK);
             }
             catch (OperationCanceledException ex)
             {
-                return loggerService.LogOperationCanceledException<AddressDto>(ex, methodName);
+                return loggerService.LogOperationCanceledException<PaginationResponseDto<AddressDto>>(ex, methodName);
             }
             catch (Exception ex)
             {
-                return loggerService.LogException<AddressDto>(ex, methodName);
+                return loggerService.LogException<PaginationResponseDto<AddressDto>>(ex, methodName);
             }
         }
     }

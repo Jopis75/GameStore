@@ -1,4 +1,5 @@
-﻿using GameStore.Domain.Dtos;
+﻿using GameStore.Application.Dtos.Common;
+using GameStore.Domain.Dtos;
 using GameStore.Domain.Entities;
 using GameStore.Domain.Filters;
 
@@ -19,7 +20,7 @@ namespace GameStore.Application.Interfaces.Persistance
 
         Task<bool> ExistsAsync(int id, CancellationToken cancellationToken);
 
-        Task<IEnumerable<TDto>> ReadAllAsync(CancellationToken cancellationToken);
+        Task<PaginationResponseDto<TDto>> ReadAllAsync(int pageIndex, int pageSize, CancellationToken cancellationToken);
 
         Task<TDto> ReadByIdAsync(int id, CancellationToken cancellationToken);
 

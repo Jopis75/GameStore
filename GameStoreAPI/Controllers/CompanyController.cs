@@ -19,7 +19,10 @@ namespace GameStore.API.Controllers
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<IActionResult> CreateAsync([FromBody] CreateCompanyRequest createCompanyRequest)
         {
-            var httpResponseDto = await mediator.Send(createCompanyRequest);
+            var cancellationTokenSource = new CancellationTokenSource();
+            cancellationTokenSource.CancelAfter(3000);
+
+            var httpResponseDto = await mediator.Send(createCompanyRequest, cancellationTokenSource.Token);
             return StatusCode(httpResponseDto.StatusCode, httpResponseDto);
         }
 
@@ -30,7 +33,10 @@ namespace GameStore.API.Controllers
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<IActionResult> CreateWithHeadquarterAsync([FromBody] CreateCompanyWithHeadquarterRequest createCompanyWithHeadquarterRequest)
         {
-            var httpResponseDto = await mediator.Send(createCompanyWithHeadquarterRequest);
+            var cancellationTokenSource = new CancellationTokenSource();
+            cancellationTokenSource.CancelAfter(3000);
+
+            var httpResponseDto = await mediator.Send(createCompanyWithHeadquarterRequest, cancellationTokenSource.Token);
             return StatusCode(httpResponseDto.StatusCode, httpResponseDto);
         }
 
@@ -41,7 +47,10 @@ namespace GameStore.API.Controllers
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<IActionResult> DeleteAsync(int id)
         {
-            var httpResponseDto = await mediator.Send(new DeleteCompanyRequest { Id = id });
+            var cancellationTokenSource = new CancellationTokenSource();
+            cancellationTokenSource.CancelAfter(3000);
+
+            var httpResponseDto = await mediator.Send(new DeleteCompanyRequest { Id = id }, cancellationTokenSource.Token);
             return StatusCode(httpResponseDto.StatusCode, httpResponseDto);
         }
 
@@ -51,7 +60,10 @@ namespace GameStore.API.Controllers
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<IActionResult> ReadAllAsync()
         {
-            var httpResponseDto = await mediator.Send(new ReadCompanyAllRequest());
+            var cancellationTokenSource = new CancellationTokenSource();
+            cancellationTokenSource.CancelAfter(3000);
+
+            var httpResponseDto = await mediator.Send(new ReadCompanyAllRequest(), cancellationTokenSource.Token);
             return StatusCode(httpResponseDto.StatusCode, httpResponseDto);
         }
 
@@ -62,7 +74,10 @@ namespace GameStore.API.Controllers
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<IActionResult> ReadByIdAsync(int id)
         {
-            var httpResponseDto = await mediator.Send(new ReadCompanyByIdRequest { Id = id });
+            var cancellationTokenSource = new CancellationTokenSource();
+            cancellationTokenSource.CancelAfter(3000);
+
+            var httpResponseDto = await mediator.Send(new ReadCompanyByIdRequest { Id = id }, cancellationTokenSource.Token);
             return StatusCode(httpResponseDto.StatusCode, httpResponseDto);
         }
 
@@ -73,7 +88,10 @@ namespace GameStore.API.Controllers
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<IActionResult> UpdateAsync([FromBody] UpdateCompanyRequest updateCompanyRequest)
         {
-            var httpResponseDto = await mediator.Send(updateCompanyRequest);
+            var cancellationTokenSource = new CancellationTokenSource();
+            cancellationTokenSource.CancelAfter(3000);
+
+            var httpResponseDto = await mediator.Send(updateCompanyRequest, cancellationTokenSource.Token);
             return StatusCode(httpResponseDto.StatusCode, httpResponseDto);
         }
     }

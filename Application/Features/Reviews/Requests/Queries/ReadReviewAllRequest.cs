@@ -4,7 +4,10 @@ using MediatR;
 
 namespace GameStore.Application.Features.Reviews.Requests.Queries
 {
-    public class ReadReviewAllRequest : IRequest<HttpResponseDto<ReviewDto>>
+    public class ReadReviewAllRequest : IRequest<HttpResponseDto<PaginationResponseDto<ReviewDto>>>
     {
+        public int PageIndex { get; set; }
+
+        public int PageSize { get; set; }
     }
 }

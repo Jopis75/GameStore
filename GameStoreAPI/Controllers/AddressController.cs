@@ -19,7 +19,10 @@ namespace GameStore.API.Controllers
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<IActionResult> CreateAsync([FromBody] CreateAddressRequest createAddressRequest)
         {
-            var httpResponseDto = await mediator.Send(createAddressRequest);
+            var cancellationTokenSource = new CancellationTokenSource();
+            cancellationTokenSource.CancelAfter(3000);
+
+            var httpResponseDto = await mediator.Send(createAddressRequest, cancellationTokenSource.Token);
             return StatusCode(httpResponseDto.StatusCode, httpResponseDto);
         }
 
@@ -30,7 +33,10 @@ namespace GameStore.API.Controllers
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<IActionResult> DeleteAsync(int id)
         {
-            var httpResponseDto = await mediator.Send(new DeleteAddressRequest { Id = id });
+            var cancellationTokenSource = new CancellationTokenSource();
+            cancellationTokenSource.CancelAfter(3000);
+
+            var httpResponseDto = await mediator.Send(new DeleteAddressRequest { Id = id }, cancellationTokenSource.Token);
             return StatusCode(httpResponseDto.StatusCode, httpResponseDto);
         }
 
@@ -40,7 +46,10 @@ namespace GameStore.API.Controllers
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<IActionResult> ReadAllAsync()
         {
-            var httpResponseDto = await mediator.Send(new ReadAddressAllRequest());
+            var cancellationTokenSource = new CancellationTokenSource();
+            cancellationTokenSource.CancelAfter(3000);
+
+            var httpResponseDto = await mediator.Send(new ReadAddressAllRequest(), cancellationTokenSource.Token);
             return StatusCode(httpResponseDto.StatusCode, httpResponseDto);
         }
 
@@ -51,7 +60,10 @@ namespace GameStore.API.Controllers
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<IActionResult> ReadByIdAsync(int id)
         {
-            var httpResponseDto = await mediator.Send(new ReadAddressByIdRequest { Id = id });
+            var cancellationTokenSource = new CancellationTokenSource();
+            cancellationTokenSource.CancelAfter(3000);
+
+            var httpResponseDto = await mediator.Send(new ReadAddressByIdRequest { Id = id }, cancellationTokenSource.Token);
             return StatusCode(httpResponseDto.StatusCode, httpResponseDto);
         }
 
@@ -62,7 +74,10 @@ namespace GameStore.API.Controllers
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<IActionResult> UpdateAsync([FromBody] UpdateAddressRequest updateAddressRequest)
         {
-            var httpResponseDto = await mediator.Send(updateAddressRequest);
+            var cancellationTokenSource = new CancellationTokenSource();
+            cancellationTokenSource.CancelAfter(3000);
+
+            var httpResponseDto = await mediator.Send(updateAddressRequest, cancellationTokenSource.Token);
             return StatusCode(httpResponseDto.StatusCode, httpResponseDto);
         }
     }

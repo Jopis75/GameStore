@@ -1,46 +1,39 @@
 ﻿using GameStore.Application.Dtos.Common;
 using GameStore.Application.Features.Trophies.Requests.Queries;
+using GameStore.Application.Interfaces.Infrastructure;
 using GameStore.Application.Interfaces.Persistance;
 using GameStore.Domain.Dtos;
 using MediatR;
 using Microsoft.AspNetCore.Http;
-using Microsoft.Extensions.Logging;
 
 namespace GameStore.Application.Features.Trophies.RequestHandlers.Queries
 {
-    public class ReadTrophyAllRequestHandler(IUnitOfWork unitOfWork, ILogger<ReadTrophyAllRequestHandler> logger) : IRequestHandler<ReadTrophyAllRequest, HttpResponseDto<TrophyDto>>
+    public class ReadTrophyAllRequestHandler(IUnitOfWork unitOfWork, ILoggerService<ReadTrophyAllRequestHandler> loggerService) : IRequestHandler<ReadTrophyAllRequest, HttpResponseDto<PaginationResponseDto<TrophyDto>>>
     {
-        public async Task<HttpResponseDto<TrophyDto>> Handle(ReadTrophyAllRequest readTrophyAllRequest, CancellationToken cancellationToken)
+        public async Task<HttpResponseDto<PaginationResponseDto<TrophyDto>>> Handle(ReadTrophyAllRequest readTrophyAllRequest, CancellationToken cancellationToken)
         {
+            var methodName = "HandleReadTrophyAllRequest";
+
             try
             {
-                logger.LogInformation("Begin ReadTrophyAll {@ReadTrophyAllRequest}.", readTrophyAllRequest);
+                loggerService.LogBeginInformation(methodName, readTrophyAllRequest);
 
                 if (readTrophyAllRequest == null)
                 {
-                    var ex = new ArgumentNullException(nameof(readTrophyAllRequest));
-                    var httpResponseDto1 = new HttpResponseDto<TrophyDto>(ex.Message, StatusCodes.Status400BadRequest);
-                    logger.LogError(ex, "Error ReadTrophyAll {@HttpResponseDto}.", httpResponseDto1);
-                    return httpResponseDto1;
+                    return loggerService.LogArgumentNullException<PaginationResponseDto<TrophyDto>>(new ArgumentNullException(nameof(readTrophyAllRequest)), methodName);
                 }
 
-                var trophyDtos = await unitOfWork.TrophyRepository.ReadAllAsync(cancellationToken);
+                var paginationResponseDto = await unitOfWork.TrophyRepository.ReadAllAsync(readTrophyAllRequest.PageIndex, readTrophyAllRequest.PageSize, cancellationToken);
 
-                var httpResponseDto = new HttpResponseDto<TrophyDto>(trophyDtos.ToArray(), StatusCodes.Status200OK);
-                logger.LogInformation("Done ReadTrophyAll {@HttpResponseDto}.", httpResponseDto);
-                return httpResponseDto;
+                return loggerService.LogDoneInformation<PaginationResponseDto<TrophyDto>>(methodName, paginationResponseDto, StatusCodes.Status200OK);
             }
             catch (OperationCanceledException ex)
             {
-                var httpResponseDto1 = new HttpResponseDto<TrophyDto>(ex.Message, StatusCodes.Status500InternalServerError);
-                logger.LogError(ex, "Canceled ReadTrophyAll {@HttpResponseDto}.", httpResponseDto1);
-                return httpResponseDto1;
+                return loggerService.LogOperationCanceledException<PaginationResponseDto<TrophyDto>>(ex, methodName);
             }
             catch (Exception ex)
             {
-                var httpResponseDto1 = new HttpResponseDto<TrophyDto>(ex.Message, StatusCodes.Status500InternalServerError);
-                logger.LogError(ex, "Error ReadTrophyAll {@HttpResponseDto}.", httpResponseDto1);
-                return httpResponseDto1;
+                return loggerService.LogException<PaginationResponseDto<TrophyDto>>(ex, methodName);
             }
         }
     }

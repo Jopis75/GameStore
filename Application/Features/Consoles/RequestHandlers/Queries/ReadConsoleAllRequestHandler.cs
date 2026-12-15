@@ -1,46 +1,39 @@
 ﻿using GameStore.Application.Dtos.Common;
 using GameStore.Application.Features.Consoles.Requests.Queries;
+using GameStore.Application.Interfaces.Infrastructure;
 using GameStore.Application.Interfaces.Persistance;
 using GameStore.Domain.Dtos;
 using MediatR;
 using Microsoft.AspNetCore.Http;
-using Microsoft.Extensions.Logging;
 
 namespace GameStore.Application.Features.Consoles.RequestHandlers.Queries
 {
-    public class ReadConsoleAllRequestHandler(IUnitOfWork unitOfWork, ILogger<ReadConsoleAllRequestHandler> logger) : IRequestHandler<ReadConsoleAllRequest, HttpResponseDto<ConsoleDto>>
+    public class ReadConsoleAllRequestHandler(IUnitOfWork unitOfWork, ILoggerService<ReadConsoleAllRequestHandler> loggerService) : IRequestHandler<ReadConsoleAllRequest, HttpResponseDto<PaginationResponseDto<ConsoleDto>>>
     {
-        public async Task<HttpResponseDto<ConsoleDto>> Handle(ReadConsoleAllRequest readConsoleAllRequest, CancellationToken cancellationToken)
+        public async Task<HttpResponseDto<PaginationResponseDto<ConsoleDto>>> Handle(ReadConsoleAllRequest readConsoleAllRequest, CancellationToken cancellationToken)
         {
+            var methodName = "HandleReadConsolesAllRequest";
+
             try
             {
-                logger.LogInformation("Begin ReadConsoleAll {@ReadConsoleAllRequest}.", readConsoleAllRequest);
+                loggerService.LogBeginInformation(methodName, readConsoleAllRequest);
 
                 if (readConsoleAllRequest == null)
                 {
-                    var ex = new ArgumentNullException(nameof(readConsoleAllRequest));
-                    var httpResponseDto1 = new HttpResponseDto<ConsoleDto>(ex.Message, StatusCodes.Status400BadRequest);
-                    logger.LogError(ex, "Error ReadConsoleAll {@HttpResponseDto}.", httpResponseDto1);
-                    return httpResponseDto1;
+                    return loggerService.LogArgumentNullException<PaginationResponseDto<ConsoleDto>>(new ArgumentNullException(nameof(readConsoleAllRequest)), methodName);
                 }
 
-                var consoleDtos = await unitOfWork.ConsoleRepository.ReadAllAsync(cancellationToken);
+                var paginationResponseDto = await unitOfWork.ConsoleRepository.ReadAllAsync(readConsoleAllRequest.PageIndex, readConsoleAllRequest.PageSize, cancellationToken);
 
-                var httpResponseDto = new HttpResponseDto<ConsoleDto>(consoleDtos.ToArray(), StatusCodes.Status200OK);
-                logger.LogInformation("Done ReadConsoleAll {@HttpResponseDto}.", httpResponseDto);
-                return httpResponseDto;
+                return loggerService.LogDoneInformation<PaginationResponseDto<ConsoleDto>>(methodName, paginationResponseDto, StatusCodes.Status200OK);
             }
             catch (OperationCanceledException ex)
             {
-                var httpResponseDto1 = new HttpResponseDto<ConsoleDto>(ex.Message, StatusCodes.Status500InternalServerError);
-                logger.LogError(ex, "Canceled ReadConsoleAll {@HttpResponseDto}.", httpResponseDto1);
-                return httpResponseDto1;
+                return loggerService.LogOperationCanceledException<PaginationResponseDto<ConsoleDto>>(ex, methodName);
             }
             catch (Exception ex)
             {
-                var httpResponseDto1 = new HttpResponseDto<ConsoleDto>(ex.Message, StatusCodes.Status500InternalServerError);
-                logger.LogError(ex, "Error ReadConsoleAll {@HttpResponseDto}.", httpResponseDto1);
-                return httpResponseDto1;
+                return loggerService.LogException<PaginationResponseDto<ConsoleDto>>(ex, methodName);
             }
         }
     }

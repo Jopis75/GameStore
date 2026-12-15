@@ -1,46 +1,39 @@
 ﻿using GameStore.Application.Dtos.Common;
 using GameStore.Application.Features.ConsoleVideoGames.Requests.Queries;
+using GameStore.Application.Interfaces.Infrastructure;
 using GameStore.Application.Interfaces.Persistance;
 using GameStore.Domain.Dtos;
 using MediatR;
 using Microsoft.AspNetCore.Http;
-using Microsoft.Extensions.Logging;
 
 namespace GameStore.Application.Features.ConsoleVideoGames.RequestHandlers.Queries
 {
-    public class ReadConsoleVideoGameAllRequestHandler(IUnitOfWork unitOfWork, ILogger<ReadConsoleVideoGameAllRequestHandler> logger) : IRequestHandler<ReadConsoleVideoGameAllRequest, HttpResponseDto<ConsoleVideoGameDto>>
+    public class ReadConsoleVideoGameAllRequestHandler(IUnitOfWork unitOfWork, ILoggerService<ReadConsoleVideoGameAllRequestHandler> loggerService) : IRequestHandler<ReadConsoleVideoGameAllRequest, HttpResponseDto<PaginationResponseDto<ConsoleVideoGameDto>>>
     {
-        public async Task<HttpResponseDto<ConsoleVideoGameDto>> Handle(ReadConsoleVideoGameAllRequest readConsoleVideoGameAllRequest, CancellationToken cancellationToken)
+        public async Task<HttpResponseDto<PaginationResponseDto<ConsoleVideoGameDto>>> Handle(ReadConsoleVideoGameAllRequest readConsoleVideoGameAllRequest, CancellationToken cancellationToken)
         {
+            var methodName = "HandleReadConsoleVideoGameAllRequest";
+
             try
             {
-                logger.LogInformation("Begin ReadConsoleVideoGameAll {@ReadConsoleVideoGameAllRequest}.", readConsoleVideoGameAllRequest);
+                loggerService.LogBeginInformation(methodName, readConsoleVideoGameAllRequest);
 
                 if (readConsoleVideoGameAllRequest == null)
                 {
-                    var ex = new ArgumentNullException(nameof(readConsoleVideoGameAllRequest));
-                    var httpResponseDto1 = new HttpResponseDto<ConsoleVideoGameDto>(ex.Message, StatusCodes.Status400BadRequest);
-                    logger.LogError(ex, "Error ReadConsoleVideoGameAll {@HttpResponseDto}.", httpResponseDto1);
-                    return httpResponseDto1;
+                    return loggerService.LogArgumentNullException<PaginationResponseDto<ConsoleVideoGameDto>>(new ArgumentNullException(nameof(readConsoleVideoGameAllRequest)), methodName);
                 }
 
-                var consoleVideoGameDtos = await unitOfWork.ConsoleVideoGameRepository.ReadAllAsync(cancellationToken);
+                var paginationResponseDto = await unitOfWork.ConsoleVideoGameRepository.ReadAllAsync(readConsoleVideoGameAllRequest.PageIndex, readConsoleVideoGameAllRequest.PageSize, cancellationToken);
 
-                var httpResponseDto = new HttpResponseDto<ConsoleVideoGameDto>(consoleVideoGameDtos.ToArray(), StatusCodes.Status200OK);
-                logger.LogInformation("Done ReadConsoleVideoGameAll {@HttpResponseDto}.", httpResponseDto);
-                return httpResponseDto;
+                return loggerService.LogDoneInformation<PaginationResponseDto<ConsoleVideoGameDto>>(methodName, paginationResponseDto, StatusCodes.Status200OK);
             }
             catch (OperationCanceledException ex)
             {
-                var httpResponseDto1 = new HttpResponseDto<ConsoleVideoGameDto>(ex.Message, StatusCodes.Status500InternalServerError);
-                logger.LogError(ex, "Canceled ReadConsoleVideoGameAll {@HttpResponseDto}.", httpResponseDto1);
-                return httpResponseDto1;
+                return loggerService.LogOperationCanceledException<PaginationResponseDto<ConsoleVideoGameDto>>(ex, methodName);
             }
             catch (Exception ex)
             {
-                var httpResponseDto1 = new HttpResponseDto<ConsoleVideoGameDto>(ex.Message, StatusCodes.Status500InternalServerError);
-                logger.LogError(ex, "Error ReadConsoleVideoGameAll {@HttpResponseDto}.", httpResponseDto1);
-                return httpResponseDto1;
+                return loggerService.LogException<PaginationResponseDto<ConsoleVideoGameDto>>(ex, methodName);
             }
         }
     }

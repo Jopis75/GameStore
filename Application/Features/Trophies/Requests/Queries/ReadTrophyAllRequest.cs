@@ -4,7 +4,10 @@ using MediatR;
 
 namespace GameStore.Application.Features.Trophies.Requests.Queries
 {
-    public class ReadTrophyAllRequest : IRequest<HttpResponseDto<TrophyDto>>
+    public class ReadTrophyAllRequest : IRequest<HttpResponseDto<PaginationResponseDto<TrophyDto>>>
     {
+        public int PageIndex { get; set; }
+
+        public int PageSize { get; set; }
     }
 }

@@ -1,5 +1,6 @@
 ﻿using Abp.Linq.Expressions;
 using AutoMapper;
+using GameStore.Application.Dtos.Common;
 using GameStore.Application.Interfaces.Persistance;
 using GameStore.Domain.Dtos;
 using GameStore.Domain.Entities;
@@ -74,17 +75,19 @@ namespace GameStore.Persistance.Repositories
             return reviews.Select(mapper.Map<ReviewDto>);
         }
 
-        public async Task<IEnumerable<ReviewDto>> ReadByVideoGameIdAsync(int videoGameId, CancellationToken cancellationToken)
+        public async Task<PaginationResponseDto<ReviewDto>> ReadByVideoGameIdAsync(int videoGameId, int pageIndex, int pageSize, CancellationToken cancellationToken)
         {
             using var gameStoreDbContext = gameStoreDbContextFactory.CreateGameStoreDbContext();
 
-            var reviews = await gameStoreDbContext
+            var reviews = gameStoreDbContext
                 .Set<Review>()
                 .AsNoTracking()
-                .Where(review => review.VideoGameId == videoGameId)
-                .ToArrayAsync(cancellationToken);
+                .Where(review => review.VideoGameId == videoGameId);
 
-            return reviews.Select(mapper.Map<ReviewDto>);
+            var totalCount = await reviews.CountAsync(cancellationToken);
+            var paginatedReviews = await reviews.Skip(pageIndex * pageSize).Take(pageSize).ToArrayAsync(cancellationToken);
+
+            return new PaginationResponseDto<ReviewDto>(paginatedReviews.Select(mapper.Map<ReviewDto>), pageIndex, pageSize, totalCount);
         }
     }
 }

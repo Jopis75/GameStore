@@ -1,5 +1,7 @@
 ﻿using Abp.Linq.Expressions;
 using AutoMapper;
+using DocumentFormat.OpenXml.Spreadsheet;
+using GameStore.Application.Dtos.Common;
 using GameStore.Application.Interfaces.Persistance;
 using GameStore.Domain.Dtos;
 using GameStore.Domain.Entities;
@@ -12,11 +14,11 @@ namespace GameStore.Persistance.Repositories
 {
     public class VideoGameRepository(GameStoreDbContextFactory gameStoreDbContextFactory, IMapper mapper) : RepositoryBase<VideoGame, VideoGameDto, VideoGameFilter>(gameStoreDbContextFactory, mapper), IVideoGameRepository
     {
-        public async Task<IEnumerable<VideoGameDto>> ReadByConsoleIdAsync(int consoleId, CancellationToken cancellationToken)
+        public async Task<PaginationResponseDto<VideoGameDto>> ReadByConsoleIdAsync(int consoleId, int pageIndex, int pageSize, CancellationToken cancellationToken)
         {
             using var gameStoreDbContext = gameStoreDbContextFactory.CreateGameStoreDbContext();
 
-            var videoGames = await gameStoreDbContext
+            var videoGames = gameStoreDbContext
                 .Set<VideoGame>()
                 .AsNoTracking()
                 .Include(videoGame => videoGame.Developer)
@@ -27,10 +29,12 @@ namespace GameStore.Persistance.Repositories
                     .ThenInclude(videoGameGenre => videoGameGenre.Genre)
                 .Include(videoGame => videoGame.Trophies)
                 .Include(videoGame => videoGame.Reviews)
-                .Where(videoGame => videoGame.ConsoleVideoGames.Any(consoleVideoGame => consoleVideoGame.ConsoleId == consoleId))
-                .ToArrayAsync(cancellationToken);
+                .Where(videoGame => videoGame.ConsoleVideoGames.Any(consoleVideoGame => consoleVideoGame.ConsoleId == consoleId));
 
-            return videoGames.Select(mapper.Map<VideoGameDto>);
+            var totalCount = await videoGames.CountAsync(cancellationToken);
+            var paginatedVideoGames = await videoGames.Skip(pageIndex * pageSize).Take(pageSize).ToArrayAsync(cancellationToken);
+
+            return new PaginationResponseDto<VideoGameDto>(paginatedVideoGames.Select(mapper.Map<VideoGameDto>), pageIndex, pageSize, totalCount);
         }
 
         public async Task<IEnumerable<VideoGameDto>> ReadByDeveloperIdAsync(int developerId, CancellationToken cancellationToken)

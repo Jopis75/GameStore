@@ -1,46 +1,39 @@
 ﻿using GameStore.Application.Dtos.Common;
 using GameStore.Application.Features.VideoGames.Requests.Queries;
+using GameStore.Application.Interfaces.Infrastructure;
 using GameStore.Application.Interfaces.Persistance;
 using GameStore.Domain.Dtos;
 using MediatR;
 using Microsoft.AspNetCore.Http;
-using Microsoft.Extensions.Logging;
 
 namespace GameStore.Application.Features.VideoGames.RequestHandlers.Queries
 {
-    public class ReadVideoGameAllRequestHandler(IUnitOfWork unitOfWork, ILogger<ReadVideoGameAllRequestHandler> logger) : IRequestHandler<ReadVideoGameAllRequest, HttpResponseDto<VideoGameDto>>
+    public class ReadVideoGameAllRequestHandler(IUnitOfWork unitOfWork, ILoggerService<ReadVideoGameAllRequestHandler> loggerService) : IRequestHandler<ReadVideoGameAllRequest, HttpResponseDto<PaginationResponseDto<VideoGameDto>>>
     {
-        public async Task<HttpResponseDto<VideoGameDto>> Handle(ReadVideoGameAllRequest readVideoGameAllRequest, CancellationToken cancellationToken)
+        public async Task<HttpResponseDto<PaginationResponseDto<VideoGameDto>>> Handle(ReadVideoGameAllRequest readVideoGameAllRequest, CancellationToken cancellationToken)
         {
+            var methodName = "HandleReadVideoGameAllRequest";
+
             try
             {
-                logger.LogInformation("Begin ReadVideoGameAll {@ReadVideoGameAllRequest}.", readVideoGameAllRequest);
+                loggerService.LogBeginInformation(methodName, readVideoGameAllRequest);
 
                 if (readVideoGameAllRequest == null)
                 {
-                    var ex = new ArgumentNullException(nameof(readVideoGameAllRequest));
-                    var httpResponseDto1 = new HttpResponseDto<VideoGameDto>(ex.Message, StatusCodes.Status400BadRequest);
-                    logger.LogError(ex, "Error ReadVideoGameAll {@HttpResponseDto}.", httpResponseDto1);
-                    return httpResponseDto1;
+                    return loggerService.LogArgumentNullException<PaginationResponseDto<VideoGameDto>>(new ArgumentNullException(nameof(readVideoGameAllRequest)), methodName);
                 }
 
-                var videoGameDtos = await unitOfWork.VideoGameRepository.ReadAllAsync(cancellationToken);
+                var paginationResponseDto = await unitOfWork.VideoGameRepository.ReadAllAsync(readVideoGameAllRequest.PageIndex, readVideoGameAllRequest.PageSize, cancellationToken);
 
-                var httpResponseDto = new HttpResponseDto<VideoGameDto>(videoGameDtos.ToArray(), StatusCodes.Status200OK);
-                logger.LogInformation("Done ReadVideoGameAll {@HttpResponseDto}.", httpResponseDto);
-                return httpResponseDto;
+                return loggerService.LogDoneInformation<PaginationResponseDto<VideoGameDto>>(methodName, paginationResponseDto, StatusCodes.Status200OK);
             }
             catch (OperationCanceledException ex)
             {
-                var httpResponseDto1 = new HttpResponseDto<VideoGameDto>(ex.Message, StatusCodes.Status500InternalServerError);
-                logger.LogError(ex, "Canceled ReadVideoGameAll {@HttpResponseDto}.", httpResponseDto1);
-                return httpResponseDto1;
+                return loggerService.LogOperationCanceledException<PaginationResponseDto<VideoGameDto>>(ex, methodName);
             }
             catch (Exception ex)
             {
-                var httpResponseDto1 = new HttpResponseDto<VideoGameDto>(ex.Message, StatusCodes.Status500InternalServerError);
-                logger.LogError(ex, "Error ReadVideoGameAll {@HttpResponseDto}.", httpResponseDto1);
-                return httpResponseDto1;
+                return loggerService.LogException<PaginationResponseDto<VideoGameDto>>(ex, methodName);
             }
         }
     }

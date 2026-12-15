@@ -1,46 +1,39 @@
 ﻿using GameStore.Application.Dtos.Common;
 using GameStore.Application.Features.Genres.Requests.Queries;
+using GameStore.Application.Interfaces.Infrastructure;
 using GameStore.Application.Interfaces.Persistance;
 using GameStore.Domain.Dtos;
 using MediatR;
 using Microsoft.AspNetCore.Http;
-using Microsoft.Extensions.Logging;
 
 namespace GameStore.Application.Features.Genres.RequestHandlers.Queries
 {
-    public class ReadGenreAllRequestHandler(IUnitOfWork unitOfWork, ILogger<ReadGenreAllRequestHandler> logger) : IRequestHandler<ReadGenreAllRequest, HttpResponseDto<GenreDto>>
+    public class ReadGenreAllRequestHandler(IUnitOfWork unitOfWork, ILoggerService<ReadGenreAllRequestHandler> loggerService) : IRequestHandler<ReadGenreAllRequest, HttpResponseDto<PaginationResponseDto<GenreDto>>>
     {
-        public async Task<HttpResponseDto<GenreDto>> Handle(ReadGenreAllRequest readGenreAllRequest, CancellationToken cancellationToken)
+        public async Task<HttpResponseDto<PaginationResponseDto<GenreDto>>> Handle(ReadGenreAllRequest readGenreAllRequest, CancellationToken cancellationToken)
         {
+            var methodName = "HandleReadGenreAllRequest";
+
             try
             {
-                logger.LogInformation("Begin ReadGenreAll {@ReadGenreAllRequest}.", readGenreAllRequest);
+                loggerService.LogBeginInformation(methodName, readGenreAllRequest);
 
                 if (readGenreAllRequest == null)
                 {
-                    var ex = new ArgumentNullException(nameof(readGenreAllRequest));
-                    var httpResponseDto1 = new HttpResponseDto<GenreDto>(ex.Message, StatusCodes.Status400BadRequest);
-                    logger.LogError(ex, "Error ReadGenreAll {@HttpResponseDto}.", httpResponseDto1);
-                    return httpResponseDto1;
+                    return loggerService.LogArgumentNullException<PaginationResponseDto<GenreDto>>(new ArgumentNullException(nameof(readGenreAllRequest)), methodName);
                 }
 
-                var genreDtos = await unitOfWork.GenreRepository.ReadAllAsync(cancellationToken);
+                var paginationResponseDto = await unitOfWork.GenreRepository.ReadAllAsync(readGenreAllRequest.PageIndex, readGenreAllRequest.PageSize, cancellationToken);
 
-                var httpResponseDto = new HttpResponseDto<GenreDto>(genreDtos.ToArray(), StatusCodes.Status200OK);
-                logger.LogInformation("Done ReadGenreAll {@HttpResponseDto}.", httpResponseDto);
-                return httpResponseDto;
+                return loggerService.LogDoneInformation<PaginationResponseDto<GenreDto>>(methodName, paginationResponseDto, StatusCodes.Status200OK);
             }
             catch (OperationCanceledException ex)
             {
-                var httpResponseDto1 = new HttpResponseDto<GenreDto>(ex.Message, StatusCodes.Status500InternalServerError);
-                logger.LogError(ex, "Canceled ReadGenreAll {@HttpResponseDto}.", httpResponseDto1);
-                return httpResponseDto1;
+                return loggerService.LogOperationCanceledException<PaginationResponseDto<GenreDto>>(ex, methodName);
             }
             catch (Exception ex)
             {
-                var httpResponseDto1 = new HttpResponseDto<GenreDto>(ex.Message, StatusCodes.Status500InternalServerError);
-                logger.LogError(ex, "Error ReadGenreAll {@HttpResponseDto}.", httpResponseDto1);
-                return httpResponseDto1;
+                return loggerService.LogException<PaginationResponseDto<GenreDto>>(ex, methodName);
             }
         }
     }

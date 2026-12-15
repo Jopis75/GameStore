@@ -1,5 +1,7 @@
 ﻿using GameStore.Application.Dtos.Common;
+using GameStore.Application.Features.Addresses.Requests.Queries;
 using GameStore.Application.Features.Reviews.Requests.Queries;
+using GameStore.Application.Interfaces.Infrastructure;
 using GameStore.Application.Interfaces.Persistance;
 using GameStore.Domain.Dtos;
 using MediatR;
@@ -8,39 +10,32 @@ using Microsoft.Extensions.Logging;
 
 namespace GameStore.Application.Features.Reviews.RequestHandlers.Queries
 {
-    public class ReadReviewAllRequestHandler(IUnitOfWork unitOfWork, ILogger<ReadReviewAllRequestHandler> logger) : IRequestHandler<ReadReviewAllRequest, HttpResponseDto<ReviewDto>>
+    public class ReadReviewAllRequestHandler(IUnitOfWork unitOfWork, ILoggerService<ReadReviewAllRequestHandler> loggerService) : IRequestHandler<ReadReviewAllRequest, HttpResponseDto<PaginationResponseDto<ReviewDto>>>
     {
-        public async Task<HttpResponseDto<ReviewDto>> Handle(ReadReviewAllRequest readReviewAllRequest, CancellationToken cancellationToken)
+        public async Task<HttpResponseDto<PaginationResponseDto<ReviewDto>>> Handle(ReadReviewAllRequest readReviewAllRequest, CancellationToken cancellationToken)
         {
+            var methodName = "HandleReadReviewAllRequest";
+
             try
             {
-                logger.LogInformation("Begin ReadReviewAll {@ReadReviewAllRequest}.", readReviewAllRequest);
+                loggerService.LogBeginInformation(methodName, readReviewAllRequest);
 
                 if (readReviewAllRequest == null)
                 {
-                    var ex = new ArgumentNullException(nameof(readReviewAllRequest));
-                    var httpResponseDto1 = new HttpResponseDto<ReviewDto>(ex.Message, StatusCodes.Status400BadRequest);
-                    logger.LogError(ex, "Error ReadReviewAll {@HttpResponseDto}.", httpResponseDto1);
-                    return httpResponseDto1;
+                    return loggerService.LogArgumentNullException<PaginationResponseDto<ReviewDto>>(new ArgumentNullException(nameof(readReviewAllRequest)), methodName);
                 }
 
-                var reviewDtos = await unitOfWork.ReviewRepository.ReadAllAsync(cancellationToken);
+                var paginationResponseDto = await unitOfWork.ReviewRepository.ReadAllAsync(readReviewAllRequest.PageIndex, readReviewAllRequest.PageSize, cancellationToken);
 
-                var httpResponseDto = new HttpResponseDto<ReviewDto>(reviewDtos.ToArray(), StatusCodes.Status200OK);
-                logger.LogInformation("Done ReadReviewAll {@HttpResponseDto}.", httpResponseDto);
-                return httpResponseDto;
+                return loggerService.LogDoneInformation<PaginationResponseDto<ReviewDto>>(methodName, paginationResponseDto, StatusCodes.Status200OK);
             }
             catch (OperationCanceledException ex)
             {
-                var httpResponseDto1 = new HttpResponseDto<ReviewDto>(ex.Message, StatusCodes.Status500InternalServerError);
-                logger.LogError(ex, "Canceled ReadReviewAll {@HttpResponseDto}.", httpResponseDto1);
-                return httpResponseDto1;
+                return loggerService.LogOperationCanceledException<PaginationResponseDto<ReviewDto>>(ex, methodName);
             }
             catch (Exception ex)
             {
-                var httpResponseDto1 = new HttpResponseDto<ReviewDto>(ex.Message, StatusCodes.Status500InternalServerError);
-                logger.LogError(ex, "Error ReadReviewAll {@HttpResponseDto}.", httpResponseDto1);
-                return httpResponseDto1;
+                return loggerService.LogException<PaginationResponseDto<ReviewDto>>(ex, methodName);
             }
         }
     }

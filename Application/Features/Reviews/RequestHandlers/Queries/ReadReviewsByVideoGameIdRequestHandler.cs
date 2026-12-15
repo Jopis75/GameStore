@@ -1,57 +1,47 @@
 ﻿using FluentValidation;
 using GameStore.Application.Dtos.Common;
 using GameStore.Application.Features.Reviews.Requests.Queries;
+using GameStore.Application.Interfaces.Infrastructure;
 using GameStore.Application.Interfaces.Persistance;
 using GameStore.Domain.Dtos;
 using MediatR;
 using Microsoft.AspNetCore.Http;
-using Microsoft.Extensions.Logging;
 
 namespace GameStore.Application.Features.Reviews.RequestHandlers.Queries
 {
-    public class ReadReviewsByVideoGameIdRequestHandler(IUnitOfWork unitOfWork, IValidator<ReadReviewsByVideoGameIdRequest> validator, ILogger<ReadReviewsByVideoGameIdRequestHandler> logger) : IRequestHandler<ReadReviewsByVideoGameIdRequest, HttpResponseDto<ReviewDto>>
+    public class ReadReviewsByVideoGameIdRequestHandler(IUnitOfWork unitOfWork, IValidator<ReadReviewsByVideoGameIdRequest> validator, ILoggerService<ReadReviewsByVideoGameIdRequestHandler> loggerService) : IRequestHandler<ReadReviewsByVideoGameIdRequest, HttpResponseDto<PaginationResponseDto<ReviewDto>>>
     {
-        public async Task<HttpResponseDto<ReviewDto>> Handle(ReadReviewsByVideoGameIdRequest readReviewsByVideoGameIdRequest, CancellationToken cancellationToken)
+        public async Task<HttpResponseDto<PaginationResponseDto<ReviewDto>>> Handle(ReadReviewsByVideoGameIdRequest readReviewsByVideoGameIdRequest, CancellationToken cancellationToken)
         {
+            var methodName = "HandleReadReviewsByVideoGameIdRequest";
+
             try
             {
-                logger.LogInformation("Begin ReadReviewsByVideoGameId {@ReadReviewsByVideoGameIdRequest}.", readReviewsByVideoGameIdRequest);
+                loggerService.LogBeginInformation(methodName, readReviewsByVideoGameIdRequest);
 
                 if (readReviewsByVideoGameIdRequest == null)
                 {
-                    var ex = new ArgumentNullException(nameof(readReviewsByVideoGameIdRequest));
-                    var httpResponseDto1 = new HttpResponseDto<ReviewDto>(ex.Message, StatusCodes.Status400BadRequest);
-                    logger.LogError(ex, "Error ReadReviewsByVideoGameId {@HttpResponseDto}.", httpResponseDto1);
-                    return httpResponseDto1;
+                    return loggerService.LogArgumentNullException<PaginationResponseDto<ReviewDto>>(new ArgumentNullException(nameof(readReviewsByVideoGameIdRequest)), methodName);
                 }
 
                 var validationResult = await validator.ValidateAsync(readReviewsByVideoGameIdRequest, cancellationToken);
 
                 if (!validationResult.IsValid)
                 {
-                    var ex = new ValidationException(validationResult.Errors);
-                    var httpResponseDto1 = new HttpResponseDto<ReviewDto>(ex.Message, StatusCodes.Status400BadRequest);
-                    logger.LogError(ex, "Error ReadReviewsByVideoGameId {@HttpResponseDto}.", httpResponseDto1);
-                    return httpResponseDto1;
+                    return loggerService.LogValidationException<PaginationResponseDto<ReviewDto>>(new ValidationException(validationResult.Errors), methodName);
                 }
 
-                var reviewDtos = await unitOfWork.ReviewRepository.ReadByVideoGameIdAsync(readReviewsByVideoGameIdRequest.VideoGameId, cancellationToken);
+                var paginationResponseDto = await unitOfWork.ReviewRepository.ReadByVideoGameIdAsync(readReviewsByVideoGameIdRequest.PageIndex, readReviewsByVideoGameIdRequest.PageSize, readReviewsByVideoGameIdRequest.VideoGameId, cancellationToken);
 
-                var httpResponseDto = new HttpResponseDto<ReviewDto>(reviewDtos.ToArray(), StatusCodes.Status200OK);
-                logger.LogInformation("Done ReadReviewsByVideoGameId {@HttpResponseDto}.", httpResponseDto);
-                return httpResponseDto;
+                return loggerService.LogDoneInformation<PaginationResponseDto<ReviewDto>>(methodName, paginationResponseDto, StatusCodes.Status200OK);
             }
             catch (OperationCanceledException ex)
             {
-                var httpResponseDto1 = new HttpResponseDto<ReviewDto>(ex.Message, StatusCodes.Status500InternalServerError);
-                logger.LogError(ex, "Canceled ReadReviewsByVideoGameId {@HttpResponseDto}.", httpResponseDto1);
-                return httpResponseDto1;
+                return loggerService.LogOperationCanceledException<PaginationResponseDto<ReviewDto>>(ex, methodName);
             }
             catch (Exception ex)
             {
-                var httpResponseDto1 = new HttpResponseDto<ReviewDto>(ex.Message, StatusCodes.Status500InternalServerError);
-                logger.LogError(ex, "Error ReadReviewsByVideoGameId {@HttpResponseDto}.", httpResponseDto1);
-                return httpResponseDto1;
+                return loggerService.LogException<PaginationResponseDto<ReviewDto>>(ex, methodName);
             }
         }
     }

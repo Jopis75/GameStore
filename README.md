@@ -21,10 +21,10 @@
 - Serilog.
 - ClosedXML.
 - JWT authentication.
+- API Versioning.
 - Pagination.
 
 In progress:
-- API Versioning.
 - Event Sourcing.
 - Kafka.
 - MongoDB.

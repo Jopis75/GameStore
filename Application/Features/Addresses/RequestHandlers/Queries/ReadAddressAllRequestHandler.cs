@@ -1,4 +1,5 @@
-﻿using GameStore.Application.Dtos.Common;
+﻿using FluentValidation;
+using GameStore.Application.Dtos.Common;
 using GameStore.Application.Features.Addresses.Requests.Queries;
 using GameStore.Application.Interfaces.Infrastructure;
 using GameStore.Application.Interfaces.Persistance;
@@ -8,7 +9,7 @@ using Microsoft.AspNetCore.Http;
 
 namespace GameStore.Application.Features.Addresses.RequestHandlers.Queries
 {
-    public class ReadAddressAllRequestHandler(IUnitOfWork unitOfWork, ILoggerService<ReadAddressAllRequestHandler> loggerService) : IRequestHandler<ReadAddressAllRequest, HttpResponseDto<PaginationResponseDto<AddressDto>>>
+    public class ReadAddressAllRequestHandler(IUnitOfWork unitOfWork, IValidator<ReadAddressAllRequest> validator, ILoggerService<ReadAddressAllRequestHandler> loggerService) : IRequestHandler<ReadAddressAllRequest, HttpResponseDto<PaginationResponseDto<AddressDto>>>
     {
         public async Task<HttpResponseDto<PaginationResponseDto<AddressDto>>> Handle(ReadAddressAllRequest readAddressAllRequest, CancellationToken cancellationToken)
         {
@@ -21,6 +22,13 @@ namespace GameStore.Application.Features.Addresses.RequestHandlers.Queries
                 if (readAddressAllRequest == null)
                 {
                     return loggerService.LogArgumentNullException<PaginationResponseDto<AddressDto>>(new ArgumentNullException(nameof(readAddressAllRequest)), methodName);
+                }
+
+                var validationResult = await validator.ValidateAsync(readAddressAllRequest, cancellationToken);
+
+                if (!validationResult.IsValid)
+                {
+                    return loggerService.LogValidationException<PaginationResponseDto<AddressDto>>(new ValidationException(validationResult.Errors), methodName);
                 }
 
                 var paginationResponseDto = await unitOfWork.AddressRepository.ReadAllAsync(readAddressAllRequest.PageIndex, readAddressAllRequest.PageSize, cancellationToken);

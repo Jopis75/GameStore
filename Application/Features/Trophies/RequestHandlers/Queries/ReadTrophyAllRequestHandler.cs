@@ -1,4 +1,5 @@
-﻿using GameStore.Application.Dtos.Common;
+﻿using FluentValidation;
+using GameStore.Application.Dtos.Common;
 using GameStore.Application.Features.Trophies.Requests.Queries;
 using GameStore.Application.Interfaces.Infrastructure;
 using GameStore.Application.Interfaces.Persistance;
@@ -8,7 +9,7 @@ using Microsoft.AspNetCore.Http;
 
 namespace GameStore.Application.Features.Trophies.RequestHandlers.Queries
 {
-    public class ReadTrophyAllRequestHandler(IUnitOfWork unitOfWork, ILoggerService<ReadTrophyAllRequestHandler> loggerService) : IRequestHandler<ReadTrophyAllRequest, HttpResponseDto<PaginationResponseDto<TrophyDto>>>
+    public class ReadTrophyAllRequestHandler(IUnitOfWork unitOfWork, IValidator<ReadTrophyAllRequest> validator, ILoggerService<ReadTrophyAllRequestHandler> loggerService) : IRequestHandler<ReadTrophyAllRequest, HttpResponseDto<PaginationResponseDto<TrophyDto>>>
     {
         public async Task<HttpResponseDto<PaginationResponseDto<TrophyDto>>> Handle(ReadTrophyAllRequest readTrophyAllRequest, CancellationToken cancellationToken)
         {
@@ -21,6 +22,13 @@ namespace GameStore.Application.Features.Trophies.RequestHandlers.Queries
                 if (readTrophyAllRequest == null)
                 {
                     return loggerService.LogArgumentNullException<PaginationResponseDto<TrophyDto>>(new ArgumentNullException(nameof(readTrophyAllRequest)), methodName);
+                }
+
+                var validationResult = await validator.ValidateAsync(readTrophyAllRequest, cancellationToken);
+
+                if (!validationResult.IsValid)
+                {
+                    return loggerService.LogValidationException<PaginationResponseDto<TrophyDto>>(new ValidationException(validationResult.Errors), methodName);
                 }
 
                 var paginationResponseDto = await unitOfWork.TrophyRepository.ReadAllAsync(readTrophyAllRequest.PageIndex, readTrophyAllRequest.PageSize, cancellationToken);

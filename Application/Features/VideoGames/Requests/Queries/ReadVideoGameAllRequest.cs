@@ -1,13 +1,9 @@
-﻿using GameStore.Application.Dtos.Common;
+﻿using GameStore.Application.Features.Common.Requests.Queries;
 using GameStore.Domain.Dtos;
-using MediatR;
 
 namespace GameStore.Application.Features.VideoGames.Requests.Queries
 {
-    public class ReadVideoGameAllRequest : IRequest<HttpResponseDto<PaginationResponseDto<VideoGameDto>>>
+    public class ReadVideoGameAllRequest : PaginationRequest<VideoGameDto>
     {
-        public int PageIndex { get; set; } = 0;
-
-        public int PageSize { get; set; } = 10;
     }
 }

@@ -27,4 +27,8 @@
     <ProjectReference Include="..\Application\GameStore.Application.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Validators\" />
+  </ItemGroup>
+
 </Project>

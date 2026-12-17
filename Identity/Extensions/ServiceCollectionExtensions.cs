@@ -70,6 +70,7 @@ namespace GameStore.Identity.Extensions
         {
             serviceCollection.AddTransient<IAuthenticationService, AuthenticationService>();
             serviceCollection.AddTransient<IUserService, UserService>();
+            serviceCollection.AddTransient<IJwtSecurityService, JwtSecurityService>();
             return serviceCollection;
         }
     }

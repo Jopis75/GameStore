@@ -1,6 +1,6 @@
 ﻿using FluentValidation;
 using GameStore.Application.Features.VideoGames.Requests.Commands;
-using GameStore.Application.Validators.Common;
+using GameStore.Application.Validators.IO;
 
 namespace GameStore.Application.Validators.Requests.VideoGames.Commands
 {

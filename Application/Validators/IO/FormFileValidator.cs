@@ -1,7 +1,7 @@
 ﻿using FluentValidation;
 using Microsoft.AspNetCore.Http;
 
-namespace GameStore.Application.Validators.Common
+namespace GameStore.Application.Validators.IO
 {
     public class FormFileValidator : AbstractValidator<IFormFile>
     {

@@ -3,85 +3,64 @@ using GameStore.Application.Dtos.Common;
 using GameStore.Application.Dtos.Identity;
 using GameStore.Application.Exceptions;
 using GameStore.Application.Interfaces.Identity;
+using GameStore.Application.Interfaces.Infrastructure;
 using GameStore.Application.Models.Identity;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.Extensions.Logging;
 
 namespace GameStore.Identity.Services
 {
-    public class UserService : IUserService
+    public class UserService(UserManager<ApplicationUser> userManager, IMapper mapper, ILoggerService<UserService> loggerService) : IUserService
     {
-        private readonly UserManager<ApplicationUser> _userManager;
-
-        private readonly IMapper _mapper;
-
-        private readonly ILogger<UserService> _logger;
-
-        public UserService(UserManager<ApplicationUser> userManager, IMapper mapper, ILogger<UserService> logger)
-        {
-            _userManager = userManager;
-            _mapper = mapper;
-            _logger = logger;
-        }
-
         public async Task<HttpResponseDto<UserDto>> ReadAllAsync()
         {
+            var methodName = "UserService.ReadAllAsync";
+
             try
             {
-                _logger.LogInformation("Begin UserService.ReadAllAsync.");
+                loggerService.LogBeginInformation(methodName);
 
-                var applicationUsers = await _userManager.GetUsersInRoleAsync(Roles.User.ToString());
+                var applicationUsers = await userManager.GetUsersInRoleAsync(Roles.User.ToString());
 
                 var userDtos = applicationUsers
-                    .Select(_mapper.Map<UserDto>)
+                    .Select(mapper.Map<UserDto>)
                     .ToArray();
 
-                var httpResponseDto = new HttpResponseDto<UserDto>(userDtos, StatusCodes.Status200OK);
-                _logger.LogInformation("Done UserService.ReadAllAsync {@HttpResponseDto}.", httpResponseDto);
-                return httpResponseDto;
+                return loggerService.LogDoneInformation<UserDto>(methodName, userDtos, StatusCodes.Status200OK);
             }
             catch (Exception ex)
             {
-                var httpResponseDto1 = new HttpResponseDto<UserDto>(ex.Message, StatusCodes.Status500InternalServerError);
-                _logger.LogError("Error UserService.ReadAllAsync {@HttpResponseDto}.", httpResponseDto1);
-                return httpResponseDto1;
+                return loggerService.LogException<UserDto>(ex, methodName);
             }
         }
 
         public async Task<HttpResponseDto<UserDto>> ReadByIdAsync(string id)
         {
+            var methodName = "UserService.ReadByIdAsync";
+
             try
             {
-                _logger.LogInformation("Begin UserService.ReadByIdAsync {@Id}.", id);
+                loggerService.LogBeginInformation(methodName, id);
 
                 if (String.IsNullOrEmpty(id))
                 {
-                    var httpResponseDto1 = new HttpResponseDto<UserDto>(new ArgumentNullException(nameof(id)).Message, StatusCodes.Status400BadRequest);
-                    _logger.LogError("Error UserService.ReadByIdAsync {@HttpResponseDto}.", httpResponseDto1);
-                    return httpResponseDto1;
+                    return loggerService.LogArgumentNullException<UserDto>(new ArgumentNullException(nameof(id)), methodName);
                 }
 
-                var applicationUser = await _userManager.FindByIdAsync(id);
+                var applicationUser = await userManager.FindByIdAsync(id);
 
                 if (applicationUser == null)
                 {
-                    var httpResponseDto1 = new HttpResponseDto<UserDto>(new NotFoundException($"Could not find user {id}.").Message, StatusCodes.Status404NotFound);
-                    _logger.LogError("Error UserService.ReadByIdAsync {@HttpResponseDto}.", httpResponseDto1);
-                    return httpResponseDto1;
+                    return loggerService.LogNotFoundException<UserDto>(new NotFoundException($"Could not find User with Id {id}."), methodName);
                 }
 
-                var userDto = _mapper.Map<UserDto>(applicationUser);
+                var userDto = mapper.Map<UserDto>(applicationUser);
 
-                var httpResponseDto = new HttpResponseDto<UserDto>(userDto, StatusCodes.Status200OK);
-                _logger.LogInformation("Done UserService.ReadByIdAsync {@HttpResponseDto}.", httpResponseDto);
-                return httpResponseDto;
+                return loggerService.LogDoneInformation<UserDto>(methodName, userDto, StatusCodes.Status200OK);
             }
             catch (Exception ex)
             {
-                var httpResponseDto1 = new HttpResponseDto<UserDto>(ex.Message, StatusCodes.Status500InternalServerError);
-                _logger.LogError("Error UserService.ReadByIdAsync {@HttpResponseDto}.", httpResponseDto1);
-                return httpResponseDto1;
+                return loggerService.LogException<UserDto>(ex, methodName);
             }
         }
     }

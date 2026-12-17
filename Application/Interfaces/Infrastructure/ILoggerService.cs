@@ -12,8 +12,17 @@ namespace GameStore.Application.Interfaces.Infrastructure
 
 
 
+        HttpResponseDto<TData> LogBadRequestException<TData>(BadRequestException ex, string methodName)
+            where TData : class, new();
+
+
+
         void LogBeginInformation<TData>(string methodName, TData data)
             where TData : class, new();
+
+        void LogBeginInformation(string methodName);
+
+        void LogBeginInformation(string methodName, string data);
 
 
 

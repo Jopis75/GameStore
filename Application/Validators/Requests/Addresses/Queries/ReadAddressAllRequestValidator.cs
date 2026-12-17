@@ -1,5 +1,7 @@
 ﻿using FluentValidation;
 using GameStore.Application.Features.Addresses.Requests.Queries;
+using GameStore.Application.Validators.Requests.Common.Queries;
+using GameStore.Domain.Dtos;
 
 namespace GameStore.Application.Validators.Requests.Addresses.Queries
 {
@@ -7,9 +9,7 @@ namespace GameStore.Application.Validators.Requests.Addresses.Queries
     {
         public ReadAddressAllRequestValidator()
         {
-            //RuleFor(readAddressAllRequest => readAddressAllRequest.)
-            //    .GreaterThan(0)
-            //    .WithMessage("{PropertyName} must be greater than 0.");
+            Include(new PaginationRequestValidator<AddressDto>());
         }
     }
 }

@@ -3,14 +3,11 @@ using GameStore.Application.Dtos.Common;
 using GameStore.Application.Dtos.Identity;
 using GameStore.Application.Exceptions;
 using GameStore.Application.Interfaces.Identity;
+using GameStore.Application.Interfaces.Infrastructure;
 using GameStore.Application.Models.Identity;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Options;
-using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
-using System.Security.Claims;
 using System.Text;
 using ValidationException = FluentValidation.ValidationException;
 
@@ -19,43 +16,36 @@ namespace GameStore.Identity.Services
     public class AuthenticationService(
         UserManager<ApplicationUser> userManager,
         SignInManager<ApplicationUser> signInManager,
+        IJwtSecurityService jwtSecurityService,
         IValidator<LoginRequestDto> loginRequestDtoValidator,
         IValidator<RegistrationRequestDto> registrationRequestDtoValidator,
-        ILogger<AuthenticationService> logger,
-        IOptions<JwtSettings> jwtSettings) : IAuthenticationService
+        ILoggerService<AuthenticationService> loggerService) : IAuthenticationService
     {
         public async Task<HttpResponseDto<LoginResponseDto>> LoginAsync(LoginRequestDto loginRequestDto, CancellationToken cancellationToken)
         {
+            var methodName = "AuthenticationService.LoginAsync";
+
             try
             {
-                logger.LogInformation("Begin LoginAsync {@LoginRequestDto}.", loginRequestDto);
+                loggerService.LogBeginInformation(methodName, loginRequestDto);
 
                 if (loginRequestDto == null)
                 {
-                    var ex = new ArgumentNullException(nameof(loginRequestDto));
-                    var httpResponseDto1 = new HttpResponseDto<LoginResponseDto>(ex.Message, StatusCodes.Status400BadRequest);
-                    logger.LogError(ex, "Error LoginAsync {@HttpResponseDto}.", httpResponseDto1);
-                    return httpResponseDto1;
+                    return loggerService.LogArgumentNullException<LoginResponseDto>(new ArgumentNullException(nameof(loginRequestDto)), methodName);
                 }
 
                 var validationResult = await loginRequestDtoValidator.ValidateAsync(loginRequestDto, cancellationToken);
 
                 if (!validationResult.IsValid)
                 {
-                    var ex = new ValidationException(validationResult.Errors);
-                    var httpResponseDto1 = new HttpResponseDto<LoginResponseDto>(ex.Message, StatusCodes.Status400BadRequest);
-                    logger.LogError(ex, "Error LoginAsync {@HttpResponseDto}.", httpResponseDto1);
-                    return httpResponseDto1;
+                    return loggerService.LogValidationException<LoginResponseDto>(new ValidationException(validationResult.Errors), methodName);
                 }
 
                 var applicationUser = await userManager.FindByEmailAsync(loginRequestDto.UserName);
 
                 if (applicationUser == null)
                 {
-                    var ex = new NotFoundException($"Could not find user {loginRequestDto.UserName}.");
-                    var httpResponseDto1 = new HttpResponseDto<LoginResponseDto>(ex.Message, StatusCodes.Status404NotFound);
-                    logger.LogError(ex, "Error LoginAsync {@HttpResponseDto}.", httpResponseDto1);
-                    return httpResponseDto1;
+                    return loggerService.LogNotFoundException<LoginResponseDto>(new NotFoundException($"Could not find User with UserName {loginRequestDto.UserName}."), methodName);
                 }
 
                 var signInResult = await signInManager.CheckPasswordSignInAsync(applicationUser, loginRequestDto.Password, loginRequestDto.LockoutOnFailure);
@@ -81,13 +71,10 @@ namespace GameStore.Identity.Services
                         message = $"The user {loginRequestDto.UserName} failed to sign-in.";
                     }
 
-                    var ex = new BadRequestException(message);
-                    var httpResponseDto1 = new HttpResponseDto<LoginResponseDto>(ex.Message, StatusCodes.Status400BadRequest);
-                    logger.LogError(ex, "Error LoginAsync {@HttpResponseDto}.", httpResponseDto1);
-                    return httpResponseDto1;
+                    return loggerService.LogBadRequestException<LoginResponseDto>(new BadRequestException(message), methodName);
                 }
 
-                var jwtSecurityToken = await GenerateJwtSecurityTokenAsync(applicationUser);
+                var jwtSecurityToken = await jwtSecurityService.CreateTokenAsync(applicationUser);
 
                 var loginResponseDto = new LoginResponseDto
                 {
@@ -97,40 +84,32 @@ namespace GameStore.Identity.Services
                     Email = applicationUser.Email
                 };
 
-                var httpResponseDto = new HttpResponseDto<LoginResponseDto>(loginResponseDto, StatusCodes.Status200OK);
-                logger.LogInformation("Done LoginAsync {@HttpResponseDto}.", httpResponseDto);
-                return httpResponseDto;
+                return loggerService.LogDoneInformation<LoginResponseDto>(methodName, loginResponseDto, StatusCodes.Status200OK);
             }
             catch (Exception ex)
             {
-                var httpResponseDto1 = new HttpResponseDto<LoginResponseDto>(ex.Message, StatusCodes.Status500InternalServerError);
-                logger.LogError(ex, "Error LoginAsync {@HttpResponseDto}.", httpResponseDto1);
-                return httpResponseDto1;
+                return loggerService.LogException<LoginResponseDto>(ex, methodName);
             }
         }
 
         public async Task<HttpResponseDto<RegistrationResponseDto>> RegisterAsync(RegistrationRequestDto registrationRequestDto, CancellationToken cancellationToken)
         {
+            var methodName = "AuthenticationService.RegisterAsync";
+
             try
             {
-                logger.LogInformation("Begin RegisterAsync {@RegistrationRequestDto}.", registrationRequestDto);
+                loggerService.LogBeginInformation(methodName, registrationRequestDto);
 
                 if (registrationRequestDto == null)
                 {
-                    var ex = new ArgumentNullException(nameof(registrationRequestDto));
-                    var httpResponseDto1 = new HttpResponseDto<RegistrationResponseDto>(ex.Message, StatusCodes.Status400BadRequest);
-                    logger.LogError(ex, "Error RegisterAsync {@HttpResponseDto}.", httpResponseDto1);
-                    return httpResponseDto1;
+                    return loggerService.LogArgumentNullException<RegistrationResponseDto>(new ArgumentNullException(nameof(registrationRequestDto)), methodName);
                 }
 
                 var validationResult = await registrationRequestDtoValidator.ValidateAsync(registrationRequestDto, cancellationToken);
 
                 if (!validationResult.IsValid)
                 {
-                    var ex = new ValidationException(validationResult.Errors);
-                    var httpResponseDto1 = new HttpResponseDto<RegistrationResponseDto>(ex.Message, StatusCodes.Status400BadRequest);
-                    logger.LogError(ex, "Error RegisterAsync {@HttpResponseDto}.", httpResponseDto1);
-                    return httpResponseDto1;
+                    return loggerService.LogValidationException<RegistrationResponseDto>(new ValidationException(validationResult.Errors), methodName);
                 }
 
                 var applicationUser = new ApplicationUser
@@ -144,7 +123,7 @@ namespace GameStore.Identity.Services
 
                 var identityResult = await userManager.CreateAsync(applicationUser, registrationRequestDto.Password);
 
-                if (identityResult.Succeeded == false)
+                if (!identityResult.Succeeded)
                 {
                     var stringBuilder = new StringBuilder();
 
@@ -153,10 +132,7 @@ namespace GameStore.Identity.Services
                         stringBuilder.AppendLine($"{error.Code}: {error.Description}");
                     }
 
-                    var ex = new BadRequestException(stringBuilder.ToString());
-                    var httpResponseDto1 = new HttpResponseDto<RegistrationResponseDto>(ex.Message, StatusCodes.Status400BadRequest);
-                    logger.LogError(ex, "Error RegisterAsync {@HttpResponseDto}.", httpResponseDto1);
-                    return httpResponseDto1;
+                    return loggerService.LogBadRequestException<RegistrationResponseDto>(new BadRequestException(stringBuilder.ToString()), methodName);
                 }
 
                 await userManager.AddToRoleAsync(applicationUser, registrationRequestDto.Role.ToString());
@@ -166,47 +142,12 @@ namespace GameStore.Identity.Services
                     UserId = applicationUser.Id
                 };
 
-                var httpResponseDto = new HttpResponseDto<RegistrationResponseDto>(registrationResponseDto, StatusCodes.Status200OK);
-                logger.LogInformation("Done RegisterAsync {@HttpResponseDto}.", httpResponseDto);
-                return httpResponseDto;
+                return loggerService.LogDoneInformation<RegistrationResponseDto>(methodName, registrationResponseDto, StatusCodes.Status200OK);
             }
             catch (Exception ex)
             {
-                var httpResponseDto1 = new HttpResponseDto<RegistrationResponseDto>(ex.Message, StatusCodes.Status500InternalServerError);
-                logger.LogError(ex, "Error RegisterAsync {@HttpResponseDto}.", httpResponseDto1);
-                return httpResponseDto1;
+                return loggerService.LogException<RegistrationResponseDto>(ex, methodName);
             }
-        }
-
-        private async Task<JwtSecurityToken> GenerateJwtSecurityTokenAsync(ApplicationUser applicationUser)
-        {
-            var userClaims = await userManager.GetClaimsAsync(applicationUser);
-
-            var roleClaims = (await userManager
-                .GetRolesAsync(applicationUser))
-                .Select(role => new Claim(ClaimTypes.Role, role))
-                .ToList();
-
-            var claims = new[]
-            {
-                new Claim(JwtRegisteredClaimNames.Sub, applicationUser.UserName ?? String.Empty),
-                new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
-                new Claim(JwtRegisteredClaimNames.Email, applicationUser.Email ?? String.Empty),
-                new Claim("uid", applicationUser.Id)
-            }
-            .Union(userClaims)
-            .Union(roleClaims);
-
-            var symmetricSecuritykey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSettings.Value.Key));
-            var signingCredentials = new SigningCredentials(symmetricSecuritykey, SecurityAlgorithms.HmacSha256);
-
-            return new JwtSecurityToken(
-                issuer: jwtSettings.Value.Issuer,
-                audience: jwtSettings.Value.Audience,
-                claims: claims,
-                expires: DateTime.Now.AddMinutes(jwtSettings.Value.DurationInMinutes),
-                signingCredentials: signingCredentials
-            );
         }
     }
 }

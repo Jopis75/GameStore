@@ -1,8 +1,10 @@
 ﻿using FluentValidation;
 using GameStore.Application.Dtos.Common;
+using GameStore.Application.Dtos.Identity;
 using GameStore.Application.Exceptions;
 using GameStore.Application.Interfaces.Infrastructure;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Azure.Amqp.Framing;
 using Microsoft.Extensions.Logging;
 
 namespace GameStore.Infrastructure.Logging
@@ -17,12 +19,30 @@ namespace GameStore.Infrastructure.Logging
             return httpResponseDto;
         }
 
+        public HttpResponseDto<TData> LogBadRequestException<TData>(BadRequestException ex, string methodName)
+            where TData : class, new()
+        {
+            var httpResponseDto = new HttpResponseDto<TData>(ex.Message, StatusCodes.Status400BadRequest);
+            logger.LogError(ex, $"Error {methodName}" + " {@HttpResponseDto}.", httpResponseDto);
+            return httpResponseDto;
+        }
+
 
 
         public void LogBeginInformation<TData>(string methodName, TData data)
             where TData : class, new()
         {
             logger.LogInformation($"Begin {methodName}" + " {@" + $"{typeof(TData).Name}" + "}.", data);
+        }
+
+        public void LogBeginInformation(string methodName)
+        {
+            logger.LogInformation($"Begin {methodName}");
+        }
+
+        public void LogBeginInformation(string methodName, string data)
+        {
+            logger.LogInformation($"Begin {methodName} {data}.");
         }
 
 

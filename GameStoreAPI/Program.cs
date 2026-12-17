@@ -1,11 +1,11 @@
-using GameStore.Application;
-using GameStore.EventSourcing;
-using GameStore.Identity;
-using GameStore.Infrastructure;
 using Microsoft.OpenApi.Models;
-using GameStore.Persistance;
 using Serilog;
 using Asp.Versioning;
+using GameStore.Application.Extensions;
+using GameStore.EventSourcing.Extensions;
+using GameStore.Identity.Extensions;
+using GameStore.Infrastructure.Extensions;
+using GameStore.Persistance.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
 

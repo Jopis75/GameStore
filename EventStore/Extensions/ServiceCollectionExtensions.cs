@@ -14,7 +14,7 @@ using GameStore.EventSourcing.Services;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace GameStore.EventSourcing
+namespace GameStore.EventSourcing.Extensions
 {
     public static class ServiceCollectionExtensions
     {

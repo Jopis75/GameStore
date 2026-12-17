@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace GameStore.Persistance
+namespace GameStore.Persistance.Extensions
 {
     public static class ServiceCollectionExtensions
     {

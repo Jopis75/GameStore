@@ -16,7 +16,13 @@ using ValidationException = FluentValidation.ValidationException;
 
 namespace GameStore.Identity.Services
 {
-    public class AuthenticationService(UserManager<ApplicationUser> userManager, SignInManager<ApplicationUser> signInManager, IValidator<LoginRequestDto> loginRequestDtoValidator, IValidator<RegistrationRequestDto> registrationRequestDtoValidator, ILogger<AuthenticationService> logger, IOptions<JwtSettings> options) : IAuthenticationService
+    public class AuthenticationService(
+        UserManager<ApplicationUser> userManager,
+        SignInManager<ApplicationUser> signInManager,
+        IValidator<LoginRequestDto> loginRequestDtoValidator,
+        IValidator<RegistrationRequestDto> registrationRequestDtoValidator,
+        ILogger<AuthenticationService> logger,
+        IOptions<JwtSettings> jwtSettings) : IAuthenticationService
     {
         public async Task<HttpResponseDto<LoginResponseDto>> LoginAsync(LoginRequestDto loginRequestDto, CancellationToken cancellationToken)
         {
@@ -54,7 +60,7 @@ namespace GameStore.Identity.Services
 
                 var signInResult = await signInManager.CheckPasswordSignInAsync(applicationUser, loginRequestDto.Password, loginRequestDto.LockoutOnFailure);
 
-                if (signInResult.Succeeded == false)
+                if (!signInResult.Succeeded)
                 {
                     string message;
 
@@ -191,14 +197,14 @@ namespace GameStore.Identity.Services
             .Union(userClaims)
             .Union(roleClaims);
 
-            var symmetricSecuritykey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(options.Value.Key));
+            var symmetricSecuritykey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSettings.Value.Key));
             var signingCredentials = new SigningCredentials(symmetricSecuritykey, SecurityAlgorithms.HmacSha256);
 
             return new JwtSecurityToken(
-                issuer: options.Value.Issuer,
-                audience: options.Value.Audience,
+                issuer: jwtSettings.Value.Issuer,
+                audience: jwtSettings.Value.Audience,
                 claims: claims,
-                expires: DateTime.Now.AddMinutes(options.Value.DurationInMinutes),
+                expires: DateTime.Now.AddMinutes(jwtSettings.Value.DurationInMinutes),
                 signingCredentials: signingCredentials
             );
         }

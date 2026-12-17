@@ -8,7 +8,7 @@ using Microsoft.Extensions.Azure;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace GameStore.Infrastructure
+namespace GameStore.Infrastructure.Extensions
 {
     public static class ServiceCollectionExtensions
     {

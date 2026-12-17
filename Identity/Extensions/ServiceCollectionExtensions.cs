@@ -1,6 +1,7 @@
 ﻿using GameStore.Application.Interfaces.Identity;
 using GameStore.Application.Models.Identity;
 using GameStore.Identity.DbContexts;
+using GameStore.Identity.Extensions;
 using GameStore.Identity.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
@@ -10,7 +11,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
 
-namespace GameStore.Identity
+namespace GameStore.Identity.Extensions
 {
     public static class ServiceCollectionExtensions
     {

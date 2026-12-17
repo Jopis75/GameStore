@@ -1,5 +1,6 @@
 ﻿using FluentValidation;
 using GameStore.Application.Dtos.Identity;
+using GameStore.Application.Extensions;
 using GameStore.Application.Features.Addresses.Requests.Commands;
 using GameStore.Application.Features.Addresses.Requests.Queries;
 using GameStore.Application.Features.Companies.Requests.Commands;
@@ -39,7 +40,7 @@ using GameStore.Domain.Dtos;
 using Microsoft.Extensions.DependencyInjection;
 using System.Reflection;
 
-namespace GameStore.Application
+namespace GameStore.Application.Extensions
 {
     public static class ServiceCollectionExtensions
     {

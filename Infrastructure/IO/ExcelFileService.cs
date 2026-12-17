@@ -12,8 +12,6 @@ namespace GameStore.Infrastructure.IO
         {
             var consoleDto = await unitOfWork.ConsoleRepository.ReadByIdAsync(consoleId, cancellationToken);
 
-            var paginationResponseDto = await unitOfWork.VideoGameRepository.ReadByConsoleIdAsync(consoleId, 0, int.MaxValue, cancellationToken);
-
             var dataTable = new DataTable($"{consoleDto.Name} Games");
             dataTable.Columns.Add("Title", typeof(string));
             dataTable.Columns.Add("Developer", typeof(string));
@@ -24,13 +22,15 @@ namespace GameStore.Infrastructure.IO
             dataTable.Columns.Add("Price (SEK)", typeof(decimal));
             dataTable.Columns.Add("Total time played", typeof(TimeSpan));
 
+            var paginationResponseDto = await unitOfWork.VideoGameRepository.ReadByConsoleIdAsync(consoleId, 0, int.MaxValue, cancellationToken);
+
             foreach (var videoGameDto in paginationResponseDto.Items!)
             {
                 dataTable.Rows.Add(
                     videoGameDto.Title,
                     $"{videoGameDto.Developer.Name} ({videoGameDto.Developer.TradeName})",
                     videoGameDto.ConsoleVideoGames.First().Console.Name,
-                    String.Join(", ", videoGameDto.VideoGameGenres.Select(genre => genre.Genre.Name)),
+                    String.Join("|", videoGameDto.VideoGameGenres.Select(videoGameGenreDto => videoGameGenreDto.Genre.Name)),
                     videoGameDto.ReleaseDate.Date,
                     videoGameDto.PurchaseDate.Date,
                     videoGameDto.Price,

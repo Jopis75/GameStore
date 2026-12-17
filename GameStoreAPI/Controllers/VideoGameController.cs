@@ -49,7 +49,7 @@ namespace GameStore.API.Controllers
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<IActionResult> DownloadExcelFileByConsoleIdAsync([FromBody] DownloadExcelFileByConsoleIdRequest downloadExcelFileByConsoleIdRequest)
         {
-            _cancellationTokenSource.CancelAfter(5000);
+            //_cancellationTokenSource.CancelAfter(5000);
 
             var httpResponseDto = await mediator.Send(downloadExcelFileByConsoleIdRequest, _cancellationTokenSource.Token);
             return httpResponseDto.Successful

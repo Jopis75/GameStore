@@ -1,10 +1,8 @@
 ﻿using FluentValidation;
 using GameStore.Application.Dtos.Common;
-using GameStore.Application.Dtos.Identity;
 using GameStore.Application.Exceptions;
 using GameStore.Application.Interfaces.Infrastructure;
 using Microsoft.AspNetCore.Http;
-using Microsoft.Azure.Amqp.Framing;
 using Microsoft.Extensions.Logging;
 
 namespace GameStore.Infrastructure.Logging
@@ -27,8 +25,6 @@ namespace GameStore.Infrastructure.Logging
             return httpResponseDto;
         }
 
-
-
         public void LogBeginInformation<TData>(string methodName, TData data)
             where TData : class, new()
         {
@@ -44,8 +40,6 @@ namespace GameStore.Infrastructure.Logging
         {
             logger.LogInformation($"Begin {methodName} {data}.");
         }
-
-
 
         public void LogDoneInformation<TData>(string methodName, TData data)
             where TData : class, new()
@@ -69,8 +63,6 @@ namespace GameStore.Infrastructure.Logging
             return httpResponseDto;
         }
 
-
-
         public void LogException<TData>(Exception ex, string methodName, TData data)
             where TData : class, new()
         {
@@ -85,8 +77,6 @@ namespace GameStore.Infrastructure.Logging
             return httpResponseDto;
         }
 
-
-
         public HttpResponseDto<TData> LogNotFoundException<TData>(NotFoundException ex, string methodName)
             where TData : class, new()
         {
@@ -94,8 +84,6 @@ namespace GameStore.Infrastructure.Logging
             logger.LogError(ex, $"Error {methodName}" + " {@HttpResponseDto}.", httpResponseDto);
             return httpResponseDto;
         }
-
-
 
         public void LogOperationCanceledException<TData>(OperationCanceledException ex, string methodName, TData data)
             where TData : class, new()
@@ -110,8 +98,6 @@ namespace GameStore.Infrastructure.Logging
             logger.LogError(ex, $"Canceled {methodName}" + " {@HttpResponseDto}.", httpResponseDto);
             return httpResponseDto;
         }
-
-
 
         public HttpResponseDto<TData> LogValidationException<TData>(ValidationException ex, string methodName)
             where TData : class, new()

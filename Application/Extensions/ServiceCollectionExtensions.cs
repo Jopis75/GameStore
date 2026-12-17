@@ -82,38 +82,45 @@ namespace GameStore.Application.Extensions
             serviceCollection.AddScoped<IValidator<CreateAddressRequest>, CreateAddressRequestValidator>();
             serviceCollection.AddScoped<IValidator<DeleteAddressRequest>, DeleteAddressRequestValidator>();
             serviceCollection.AddScoped<IValidator<UpdateAddressRequest>, UpdateAddressRequestValidator>();
+            serviceCollection.AddScoped<IValidator<ReadAddressAllRequest>, ReadAddressAllRequestValidator>();
             serviceCollection.AddScoped<IValidator<ReadAddressByIdRequest>, ReadAddressByIdRequestValidator>();
             // Features.Companies.Requests.
             serviceCollection.AddScoped<IValidator<CreateCompanyRequest>, CreateCompanyRequestValidator>();
             serviceCollection.AddScoped<IValidator<CreateCompanyWithHeadquarterRequest>, CreateCompanyWithHeadquarterRequestValidator>();
             serviceCollection.AddScoped<IValidator<DeleteCompanyRequest>, DeleteCompanyRequestValidator>();
             serviceCollection.AddScoped<IValidator<UpdateCompanyRequest>, UpdateCompanyRequestValidator>();
+            serviceCollection.AddScoped<IValidator<ReadCompanyAllRequest>, ReadCompanyAllRequestValidator>();
             serviceCollection.AddScoped<IValidator<ReadCompanyByIdRequest>, ReadCompanyByIdRequestValidator>();
             // Features.Consoles.Requests.
             serviceCollection.AddScoped<IValidator<CreateConsoleRequest>, CreateConsoleRequestValidator>();
             serviceCollection.AddScoped<IValidator<DeleteConsoleRequest>, DeleteConsoleRequestValidator>();
             serviceCollection.AddScoped<IValidator<UpdateConsoleRequest>, UpdateConsoleRequestValidator>();
+            serviceCollection.AddScoped<IValidator<ReadConsoleAllRequest>, ReadConsoleAllRequestValidator>();
             serviceCollection.AddScoped<IValidator<ReadConsoleByIdRequest>, ReadConsoleByIdRequestValidator>();
             // Features.ConsoleVideoGames.Requests.
             serviceCollection.AddScoped<IValidator<CreateConsoleVideoGameRequest>, CreateConsoleVideoGameRequestValidator>();
             serviceCollection.AddScoped<IValidator<DeleteConsoleVideoGameRequest>, DeleteConsoleVideoGameRequestValidator>();
             serviceCollection.AddScoped<IValidator<UpdateConsoleVideoGameRequest>, UpdateConsoleVideoGameRequestValidator>();
+            serviceCollection.AddScoped<IValidator<ReadConsoleVideoGameAllRequest>, ReadConsoleVideoGameAllRequestValidator>();
             serviceCollection.AddScoped<IValidator<ReadConsoleVideoGameByIdRequest>, ReadConsoleVideoGameByIdRequestValidator>();
             // Features.Genres.Requests.
             serviceCollection.AddScoped<IValidator<CreateGenreRequest>, CreateGenreRequestValidator>();
             serviceCollection.AddScoped<IValidator<DeleteGenreRequest>, DeleteGenreRequestValidator>();
             serviceCollection.AddScoped<IValidator<UpdateGenreRequest>, UpdateGenreRequestValidator>();
+            serviceCollection.AddScoped<IValidator<ReadGenreAllRequest>, ReadGenreAllRequestValidator>();
             serviceCollection.AddScoped<IValidator<ReadGenreByIdRequest>, ReadGenreByIdRequestValidator>();
             // Features.Reviews.Requests.
             serviceCollection.AddScoped<IValidator<CreateReviewRequest>, CreateReviewRequestValidator>();
             serviceCollection.AddScoped<IValidator<DeleteReviewRequest>, DeleteReviewRequestValidator>();
             serviceCollection.AddScoped<IValidator<UpdateReviewRequest>, UpdateReviewRequestValidator>();
+            serviceCollection.AddScoped<IValidator<ReadReviewAllRequest>, ReadReviewAllRequestValidator>();
             serviceCollection.AddScoped<IValidator<ReadReviewByIdRequest>, ReadReviewByIdRequestValidator>();
             serviceCollection.AddScoped<IValidator<ReadReviewsByVideoGameIdRequest>, ReadReviewsByVideoGameIdRequestValidator>();
             // Features.Trophies.Requests.
             serviceCollection.AddScoped<IValidator<CreateTrophyRequest>, CreateTrophyRequestValidator>();
             serviceCollection.AddScoped<IValidator<DeleteTrophyRequest>, DeleteTrophyRequestValidator>();
             serviceCollection.AddScoped<IValidator<UpdateTrophyRequest>, UpdateTrophyRequestValidator>();
+            serviceCollection.AddScoped<IValidator<ReadTrophyAllRequest>, ReadTrophyAllRequestValidator>();
             serviceCollection.AddScoped<IValidator<ReadTrophyByIdRequest>, ReadTrophyByIdRequestValidator>();
             // Features.VideoGames.Requests.
             serviceCollection.AddScoped<IValidator<CreateVideoGameRequest>, CreateVideoGameRequestValidator>();
@@ -121,6 +128,7 @@ namespace GameStore.Application.Extensions
             serviceCollection.AddScoped<IValidator<UpdateVideoGameRequest>, UpdateVideoGameRequestValidator>();
             serviceCollection.AddScoped<IValidator<UploadGameStoreFileRequest>, UploadGameStoreFileRequestValidator>();
             serviceCollection.AddScoped<IValidator<DownloadExcelFileByConsoleIdRequest>, DownloadExcelRequestValidator>();
+            serviceCollection.AddScoped<IValidator<ReadVideoGameAllRequest>, ReadVideoGameAllRequestValidator>();
             serviceCollection.AddScoped<IValidator<ReadMostPlayedVideoGameByConsoleIdRequest>, ReadMostPlayedVideoGameByConsoleIdRequestValidator>();
             serviceCollection.AddScoped<IValidator<ReadVideoGameByIdRequest>, ReadVideoGameByIdRequestValidator>();
             serviceCollection.AddScoped<IValidator<ReadVideoGamesByConsoleIdRequest>, ReadVideoGamesByConsoleIdRequestValidator>();

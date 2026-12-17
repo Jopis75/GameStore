@@ -4,7 +4,7 @@
 - C# 13.
 - EF Core.
 - ASP.NET Core.
-- Web API Core.
+- ASP.NET Core Web API.
 - Onion Architecture.
 - Clean Architecture.
 - Thin Controllers.
